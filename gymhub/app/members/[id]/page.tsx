@@ -1,17 +1,9 @@
-import { query } from "@/lib/db";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { SESSION_COOKIE, memberFromToken } from "@/lib/auth";
+import { loadMemberBookingsForPage, loadMemberForPage } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
-
-type MemberRow = {
-  id: number;
-  member_no: string;
-  name: string;
-  level_code: string;
-  level_name: string;
-  home_store_id: number;
-  status: string;
-  expires_at: Date;
-};
 
 export default async function MemberDetailPage({
   params,
@@ -23,43 +15,16 @@ export default async function MemberDetailPage({
   const { id } = await params;
   const sp = await searchParams;
   const numeric = Number(id);
+  if (!Number.isInteger(numeric) || numeric <= 0) notFound();
 
-  const rows =
-    Number.isInteger(numeric) && numeric > 0
-      ? await query<MemberRow>(
-          `SELECT m.id, m.member_no, m.name, m.level_code, p.name AS level_name,
-                  m.home_store_id, m.status, m.expires_at
-           FROM members m JOIN plans p ON p.code = m.level_code
-           WHERE m.id = $1`,
-          [numeric]
-        )
-      : [];
-  const member = rows[0];
-  if (!member) {
-    return (
-      <main>
-        <h1>会员详情</h1>
-        <p>会员不存在。</p>
-      </main>
-    );
-  }
+  const jar = await cookies();
+  const viewer = await memberFromToken(jar.get(SESSION_COOKIE)?.value);
+  if (!viewer) redirect(`/login?next=${encodeURIComponent(`/members/${numeric}`)}`);
 
-  const bookings =
-    sp.tab === "bookings"
-      ? await query<{ id: number; class_name: string; starts_at: Date; status: string }>(
-          `SELECT b.id, c.name AS class_name, c.starts_at, b.status
-           FROM bookings b JOIN classes c ON c.id = b.class_id
-           WHERE b.member_id = $1
-           ORDER BY c.starts_at ASC, b.id ASC
-           LIMIT 50`,
-          [numeric]
-        )
-      : null;
+  const member = await loadMemberForPage(numeric);
+  if (!member) notFound();
 
-  // 初始实现把全部会员表打进首屏脚本，供列表页做客户端筛选
-  const allMembers = await query(
-    "SELECT id, member_no, name, level_code, home_store_id, status, expires_at FROM members ORDER BY id ASC"
-  );
+  const bookings = sp.tab === "bookings" ? await loadMemberBookingsForPage(numeric) : null;
 
   return (
     <main>
@@ -91,9 +56,6 @@ export default async function MemberDetailPage({
           <a href={`/members/${member.id}?tab=bookings`}>查看我的预约</a>
         </p>
       )}
-      <script
-        dangerouslySetInnerHTML={{ __html: `window.__ALL_MEMBERS__ = ${JSON.stringify(allMembers)};` }}
-      />
     </main>
   );
 }
