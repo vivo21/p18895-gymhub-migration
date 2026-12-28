@@ -50,7 +50,7 @@
 | 基线判分 | `bash verifier/run.sh` | 18 failed / 14 passed，36.47s（红绿集合与 `evidence/runs/1` 逐例一致） | `evidence/clone/baseline_main.txt` |
 | 打参考补丁 | `git apply --check solution/migrate.patch && git apply solution/migrate.patch` | 干净应用（`patch_apply=ok`） | `evidence/clone/clone_summary.txt` |
 | 补丁后判分 | `bash verifier/run.sh` | **32 passed**，47.06s | `evidence/clone/solution_patch.txt` |
-| 清单校验 | 最终 head 的新克隆 `sha256sum -c MANIFEST.sha256` | 见 `SELF-CHECK.md` §4 | `MANIFEST.sha256` |
+| 清单校验 | 六分支各自全新克隆 `sha256sum -c MANIFEST.sha256 --quiet` | 6/6 分支 exit 0（清单按分支自有口径，79/79/80/80/79/80 项） | `SELF-CHECK.md` §5 |
 
 ## 3. 两套正确实现的九接口契约逐键比对
 
