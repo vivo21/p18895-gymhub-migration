@@ -66,7 +66,10 @@
   克隆数字（`evidence/clone/*`）、版本（`evidence/versions.txt`）、种子（`evidence/seed.json`）、
   校验和（本机 `migrate.js up` stdout，`EVIDENCE.md` §4）、快照（`evidence/contract_compare.txt` 末行）。
 - 文档与证据目录不含禁词（按词形描述核对，不写字面量；全仓 `grep -rniE` 0 命中）。
-- `MANIFEST.sha256` 覆盖除自身外的全部 tracked 文件；最终头的新克隆 `sha256sum -c MANIFEST.sha256` 结果见交付说明。
+- `MANIFEST.sha256` **按分支自有口径**逐支计算（覆盖该分支除自身外的全部 tracked 文件；六分支代码不同，清单哈希也不同）：
+  `main` 79 项、`solution-ref` 79 项、`alt-ref` 80 项（多 `gymhub/lib/queries.ts`）、`evade-1` 80 项（多 `gymhub/middleware.ts`）、
+  `evade-2` 79 项、`evade-3` 80 项（多 `gymhub/lib/legacy-adapter.ts`）。在各自分支的全新空目录克隆里
+  `sha256sum -c MANIFEST.sha256 --quiet` 全部 exit 0（见 §4 复验记录）。
 - `verifier/`、`legacy/`、`evidence/`、六份文档在六个分支逐字节一致（`git diff main <branch> -- verifier legacy evidence` 为空）。
 
 ## 6. 偏差如实申报（与 `TASK.md` §11 同）
