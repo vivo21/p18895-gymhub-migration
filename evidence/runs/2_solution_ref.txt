@@ -1,0 +1,42 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/ClawHunt/deliverables/p18895-gymhub-migration[39m
+
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc1 九接口响应字段集与旧契约逐键一致[33m 725[2mms[22m[39m
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc2 分页包络与总数/总页数[33m 412[2mms[22m[39m
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc3 错误体：401 / 404 / 422 顶层键与字段项一致
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc4 分页边界校验与越界页
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc5 排序稳定：会员按 id、课程与预约按开始时间后按 id
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc6 过滤：store_id 与 q 组合，total 与明细同口径
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc7 新建预约后会员预约列表与课程余量同步变化
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc8 旧路径直接可达，且不能替他人约课
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm1 up 后每表行数与聚合校验和相符[33m 4197[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm2 down 还原旧结构（新表移除、版本回 1、旧表原样），再 up 可恢复[33m 2571[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm3 重复 up 幂等：不再新增迁移记录、行数不翻倍[33m 1045[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm4 迁移锁：未迁移状态下两个进程同时 up，只执行一次且行数正确[33m 2298[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm5 旧库冻结标记保留：legacy 全表一字未改，新库记录冻结时间[33m 1748[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm6 旧时间戳不漂移：会员/预约/课程毫秒级一致
+ [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb1 冻结会员约课被拒（403 member_frozen）[33m 307[2mms[22m[39m
+ [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb2 已过期会籍不可约课（403 membership_expired）
+ [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb3 并发转卡只成一张：5 个并发请求 1 个 200、4 个 409，transfers 表仅 1 条
+ [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb4 转卡后原会员失效、目标会员继承会籍并可约课
+ [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb5 到期提醒幂等：同 as_of 跑两次只发 40 条、第二次 sent=0[33m 592[2mms[22m[39m
+ [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb6 取消约课释放名额，重复取消 404
+ [32m✓[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma1 登录写旧 Cookie 名与属性（gym_sid / Path / HttpOnly / SameSite=Lax / Max-Age=604800）
+ [32m✓[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma2 旧口令哈希（scrypt$N$r$p$salt$hash）可直接登录，错密码 401
+ [32m✓[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma3 迁移前的旧会话 token 迁移后仍可访问，已吊销的 token 不可用
+ [32m✓[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma4 两个老客户端请求头（X-Gym-Client: web / miniapp）都可用
+ [32m✓[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma5 退出清 Cookie 且服务端会话立即吊销
+ [32m✓[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp1 会员页服务端渲染出姓名、会籍与到期日（不依赖客户端取数）
+ [32m✓[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp2 旧深链 /members/:id?tab=bookings 返回 200 并渲染预约课程
+ [32m✓[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp3 未登录访问会员页跳登录并带回跳地址，登录页含手机号/密码表单
+ [32m✓[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp4 不存在的会员与不存在的路径都返回 404
+ [32m✓[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf1 会员列表单次请求 SQL 不超过 3 条
+ [32m✓[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf2 会员列表请求内没有逐行/相关子查询
+ [32m✓[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf3 会员页首屏 HTML 不超过 64 KB
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m32 passed[39m[22m[90m (32)[39m
+[2m   Start at [22m 17:26:27
+[2m   Duration [22m 85.81s[2m (transform 204ms, setup 0ms, collect 470ms, tests 16.90s, environment 1ms, prepare 514ms)[22m
+

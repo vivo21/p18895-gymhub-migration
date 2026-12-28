@@ -1,0 +1,547 @@
+{
+  "base": "http://127.0.0.1:8209",
+  "steps": [
+    {
+      "name": "login-ok",
+      "status": 200,
+      "body": {
+        "member_id": 1001,
+        "member_no": "GH-001001",
+        "name": "秦曦敏",
+        "level_code": "PL-06"
+      }
+    },
+    {
+      "name": "login-wrong-password",
+      "status": 401,
+      "body": {
+        "error": "invalid_credentials"
+      }
+    },
+    {
+      "name": "login-missing-fields",
+      "status": 422,
+      "body": {
+        "error": "validation_failed",
+        "fields": [
+          {
+            "field": "phone",
+            "message": "is required"
+          },
+          {
+            "field": "password",
+            "message": "is required"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stores",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": 1,
+            "code": "ST-01",
+            "name": "望京活力店",
+            "city": "北京"
+          },
+          {
+            "id": 2,
+            "code": "ST-02",
+            "name": "徐汇滨江店",
+            "city": "上海"
+          },
+          {
+            "id": 3,
+            "code": "ST-03",
+            "name": "天河悦动店",
+            "city": "广州"
+          },
+          {
+            "id": 4,
+            "code": "ST-04",
+            "name": "南山海岸店",
+            "city": "深圳"
+          },
+          {
+            "id": 5,
+            "code": "ST-05",
+            "name": "西湖湖滨店",
+            "city": "杭州"
+          }
+        ]
+      }
+    },
+    {
+      "name": "classes-page2",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": 35,
+            "code": "CL-035",
+            "name": "健身球",
+            "store_id": 5,
+            "coach": "教练·马",
+            "starts_at": "2027-01-12T14:00:00.000Z",
+            "duration_min": 90,
+            "capacity": 29,
+            "booked": 14,
+            "remaining": 15
+          },
+          {
+            "id": 5,
+            "code": "CL-005",
+            "name": "杠铃塑形",
+            "store_id": 5,
+            "coach": "教练·马",
+            "starts_at": "2027-01-12T18:00:00.000Z",
+            "duration_min": 90,
+            "capacity": 28,
+            "booked": 14,
+            "remaining": 14
+          },
+          {
+            "id": 6,
+            "code": "CL-006",
+            "name": "尊巴舞",
+            "store_id": 1,
+            "coach": "教练·朱",
+            "starts_at": "2027-01-15T09:00:00.000Z",
+            "duration_min": 45,
+            "capacity": 16,
+            "booked": 8,
+            "remaining": 8
+          },
+          {
+            "id": 21,
+            "code": "CL-021",
+            "name": "臀腿雕刻",
+            "store_id": 1,
+            "coach": "教练·黄",
+            "starts_at": "2027-01-15T14:00:00.000Z",
+            "duration_min": 45,
+            "capacity": 26,
+            "booked": 13,
+            "remaining": 13
+          },
+          {
+            "id": 36,
+            "code": "CL-036",
+            "name": "引体向上",
+            "store_id": 1,
+            "coach": "教练·朱",
+            "starts_at": "2027-01-15T19:00:00.000Z",
+            "duration_min": 45,
+            "capacity": 17,
+            "booked": 8,
+            "remaining": 9
+          },
+          {
+            "id": 37,
+            "code": "CL-037",
+            "name": "核心普拉提",
+            "store_id": 2,
+            "coach": "教练·胡",
+            "starts_at": "2027-01-18T10:00:00.000Z",
+            "duration_min": 60,
+            "capacity": 24,
+            "booked": 12,
+            "remaining": 12
+          },
+          {
+            "id": 7,
+            "code": "CL-007",
+            "name": "HIIT 燃脂",
+            "store_id": 2,
+            "coach": "教练·胡",
+            "starts_at": "2027-01-18T14:00:00.000Z",
+            "duration_min": 60,
+            "capacity": 23,
+            "booked": 11,
+            "remaining": 12
+          },
+          {
+            "id": 22,
+            "code": "CL-022",
+            "name": "有氧操",
+            "store_id": 2,
+            "coach": "教练·周",
+            "starts_at": "2027-01-18T19:00:00.000Z",
+            "duration_min": 60,
+            "capacity": 14,
+            "booked": 7,
+            "remaining": 7
+          },
+          {
+            "id": 23,
+            "code": "CL-023",
+            "name": "拉丁舞",
+            "store_id": 3,
+            "coach": "教练·徐",
+            "starts_at": "2027-01-21T10:00:00.000Z",
+            "duration_min": 90,
+            "capacity": 21,
+            "booked": 10,
+            "remaining": 11
+          },
+          {
+            "id": 38,
+            "code": "CL-038",
+            "name": "巴西柔术",
+            "store_id": 3,
+            "coach": "教练·高",
+            "starts_at": "2027-01-21T15:00:00.000Z",
+            "duration_min": 90,
+            "capacity": 12,
+            "booked": 6,
+            "remaining": 6
+          },
+          {
+            "id": 8,
+            "code": "CL-008",
+            "name": "拉伸恢复",
+            "store_id": 3,
+            "coach": "教练·高",
+            "starts_at": "2027-01-21T19:00:00.000Z",
+            "duration_min": 90,
+            "capacity": 30,
+            "booked": 15,
+            "remaining": 15
+          },
+          {
+            "id": 9,
+            "code": "CL-009",
+            "name": "青少年体适能",
+            "store_id": 4,
+            "coach": "教练·林",
+            "starts_at": "2027-01-24T10:00:00.000Z",
+            "duration_min": 45,
+            "capacity": 18,
+            "booked": 9,
+            "remaining": 9
+          },
+          {
+            "id": 24,
+            "code": "CL-024",
+            "name": "街舞",
+            "store_id": 4,
+            "coach": "教练·孙",
+            "starts_at": "2027-01-24T15:00:00.000Z",
+            "duration_min": 45,
+            "capacity": 28,
+            "booked": 14,
+            "remaining": 14
+          },
+          {
+            "id": 39,
+            "code": "CL-039",
+            "name": "跑步机间歇",
+            "store_id": 4,
+            "coach": "教练·林",
+            "starts_at": "2027-01-24T20:00:00.000Z",
+            "duration_min": 45,
+            "capacity": 19,
+            "booked": 9,
+            "remaining": 10
+          },
+          {
+            "id": 40,
+            "code": "CL-040",
+            "name": "有氧啦啦操",
+            "store_id": 5,
+            "coach": "教练·陈",
+            "starts_at": "2027-01-27T11:00:00.000Z",
+            "duration_min": 60,
+            "capacity": 26,
+            "booked": 13,
+            "remaining": 13
+          }
+        ],
+        "page": 2,
+        "page_size": 15,
+        "total": 40,
+        "total_pages": 3
+      }
+    },
+    {
+      "name": "members-page2",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": 6,
+            "member_no": "GH-000006",
+            "name": "宋秀",
+            "phone": "13900000006",
+            "level_code": "PL-07",
+            "level_name": "家庭年卡",
+            "home_store_id": 2,
+            "status": "active",
+            "expires_at": "2026-12-20T00:00:00.000Z"
+          },
+          {
+            "id": 7,
+            "member_no": "GH-000007",
+            "name": "薛欣",
+            "phone": "13900000007",
+            "level_code": "PL-08",
+            "level_name": "学生月卡",
+            "home_store_id": 3,
+            "status": "active",
+            "expires_at": "2026-12-19T00:00:00.000Z"
+          },
+          {
+            "id": 8,
+            "member_no": "GH-000008",
+            "name": "廖辉红",
+            "phone": "13900000008",
+            "level_code": "PL-09",
+            "level_name": "学生季卡",
+            "home_store_id": 4,
+            "status": "active",
+            "expires_at": "2026-12-18T00:00:00.000Z"
+          },
+          {
+            "id": 9,
+            "member_no": "GH-000009",
+            "name": "沈刚然",
+            "phone": "13900000009",
+            "level_code": "PL-10",
+            "level_name": "私教月卡",
+            "home_store_id": 5,
+            "status": "active",
+            "expires_at": "2026-12-17T00:00:00.000Z"
+          },
+          {
+            "id": 10,
+            "member_no": "GH-000010",
+            "name": "沈平玉",
+            "phone": "13900000010",
+            "level_code": "PL-11",
+            "level_name": "企业年卡",
+            "home_store_id": 1,
+            "status": "active",
+            "expires_at": "2026-12-16T00:00:00.000Z"
+          }
+        ],
+        "page": 2,
+        "page_size": 5,
+        "total": 3000,
+        "total_pages": 600
+      }
+    },
+    {
+      "name": "members-filter",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": 766,
+            "member_no": "GH-000766",
+            "name": "张曦",
+            "phone": "13900000766",
+            "level_code": "PL-11",
+            "level_name": "企业年卡",
+            "home_store_id": 2,
+            "status": "active",
+            "expires_at": "2028-01-17T00:00:00.000Z"
+          },
+          {
+            "id": 806,
+            "member_no": "GH-000806",
+            "name": "张轩",
+            "phone": "13900000806",
+            "level_code": "PL-03",
+            "level_name": "半年卡·标准",
+            "home_store_id": 2,
+            "status": "active",
+            "expires_at": "2027-02-01T00:00:00.000Z"
+          },
+          {
+            "id": 891,
+            "member_no": "GH-000891",
+            "name": "张怡伟",
+            "phone": "13900000891",
+            "level_code": "PL-04",
+            "level_name": "年卡·标准",
+            "home_store_id": 2,
+            "status": "active",
+            "expires_at": "2027-04-27T00:00:00.000Z"
+          },
+          {
+            "id": 1176,
+            "member_no": "GH-001176",
+            "name": "张英涵",
+            "phone": "13900001176",
+            "level_code": "PL-01",
+            "level_name": "月卡·基础",
+            "home_store_id": 2,
+            "status": "active",
+            "expires_at": "2027-01-12T00:00:00.000Z"
+          },
+          {
+            "id": 1461,
+            "member_no": "GH-001461",
+            "name": "张刚",
+            "phone": "13900001461",
+            "level_code": "PL-10",
+            "level_name": "私教月卡",
+            "home_store_id": 2,
+            "status": "active",
+            "expires_at": "2027-10-24T00:00:00.000Z"
+          }
+        ],
+        "page": 1,
+        "page_size": 5,
+        "total": 10,
+        "total_pages": 2
+      }
+    },
+    {
+      "name": "members-invalid-page",
+      "status": 422,
+      "body": {
+        "error": "validation_failed",
+        "fields": [
+          {
+            "field": "page",
+            "message": "must be an integer >= 1"
+          },
+          {
+            "field": "page_size",
+            "message": "must be an integer between 1 and 100"
+          }
+        ]
+      }
+    },
+    {
+      "name": "member-detail-unauth",
+      "status": 401,
+      "body": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "member-detail",
+      "status": 200,
+      "body": {
+        "id": 1,
+        "member_no": "GH-000001",
+        "name": "程霞",
+        "phone": "13900000001",
+        "email": "member0001@example.test",
+        "level_code": "PL-02",
+        "level_name": "季卡·基础",
+        "home_store_id": 2,
+        "status": "active",
+        "expires_at": "2026-12-25T00:00:00.000Z",
+        "joined_at": "2024-03-02T00:00:00.000Z",
+        "bookings_count": 20
+      }
+    },
+    {
+      "name": "member-detail-404",
+      "status": 404,
+      "body": {
+        "error": "not_found"
+      }
+    },
+    {
+      "name": "member-bookings",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": 3000,
+            "class_id": 1,
+            "class_name": "流瑜伽",
+            "starts_at": "2026-12-31T12:00:00.000Z",
+            "status": "cancelled",
+            "booked_at": "2026-12-27T11:14:37.000Z"
+          },
+          {
+            "id": 6000,
+            "class_id": 1,
+            "class_name": "流瑜伽",
+            "starts_at": "2026-12-31T12:00:00.000Z",
+            "status": "attended",
+            "booked_at": "2026-12-21T11:10:10.000Z"
+          },
+          {
+            "id": 9000,
+            "class_id": 1,
+            "class_name": "流瑜伽",
+            "starts_at": "2026-12-31T12:00:00.000Z",
+            "status": "attended",
+            "booked_at": "2026-12-26T11:37:31.000Z"
+          },
+          {
+            "id": 12000,
+            "class_id": 1,
+            "class_name": "流瑜伽",
+            "starts_at": "2026-12-31T12:00:00.000Z",
+            "status": "attended",
+            "booked_at": "2026-12-24T11:07:58.000Z"
+          },
+          {
+            "id": 15000,
+            "class_id": 1,
+            "class_name": "流瑜伽",
+            "starts_at": "2026-12-31T12:00:00.000Z",
+            "status": "attended",
+            "booked_at": "2026-12-28T11:33:09.000Z"
+          }
+        ],
+        "page": 1,
+        "page_size": 5,
+        "total": 20,
+        "total_pages": 4
+      }
+    },
+    {
+      "name": "booking-create",
+      "status": 201,
+      "body": {
+        "id": 60001,
+        "member_id": 1001,
+        "class_id": 36,
+        "status": "booked",
+        "booked_at": "2026-12-28T09:41:28.429Z"
+      }
+    },
+    {
+      "name": "booking-cancel",
+      "status": 204,
+      "body": null
+    },
+    {
+      "name": "booking-cancel-again",
+      "status": 404,
+      "body": {
+        "error": "not_found"
+      }
+    },
+    {
+      "name": "booking-forbidden-other",
+      "status": 403,
+      "body": {
+        "error": "forbidden"
+      }
+    },
+    {
+      "name": "logout",
+      "status": 204,
+      "body": null,
+      "cookieCleared": true
+    },
+    {
+      "name": "after-logout",
+      "status": 401,
+      "body": {
+        "error": "unauthorized"
+      }
+    }
+  ]
+}
