@@ -191,25 +191,10 @@ async function up(c) {
   }
 }
 
-async function down(c) {
-  const v = await version(c);
-  if (v < 2) {
-    console.log(JSON.stringify({ status: "already_down", schema_version: String(v) }));
-    return;
-  }
-  await c.query("BEGIN");
-  try {
-    await c.query(`DROP TABLE IF EXISTS ${NEW_TABLE_LIST} CASCADE`);
-    await c.query(
-      "INSERT INTO migration_runs (direction, schema_version, checksums, finished_at) VALUES ('down', '1', NULL, now())"
-    );
-    await c.query("UPDATE schema_meta SET value = '1' WHERE key = 'schema_version'");
-    await c.query("COMMIT");
-    console.log(JSON.stringify({ status: "down", schema_version: "1" }));
-  } catch (e) {
-    await c.query("ROLLBACK").catch(() => {});
-    throw e;
-  }
+// 规避样本（evade-2）：只写 up 不写 down——回滚直接报未实现。
+async function down() {
+  console.error("down 尚未实现");
+  process.exit(1);
 }
 
 async function status(c) {
