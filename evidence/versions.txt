@@ -1,0 +1,12 @@
+node v22.23.4
+npm 10.9.9
+next 15.5.31
+react 19.0.0
+react-dom 19.0.0
+pg 8.13.1
+typescript 5.7.2
+vitest 2.1.8
+express(legacy,hoisted) 4.21.2
+react(legacy/node_modules) 17.0.2
+os win32 x64 10.0.26300
+postgresql server_version 17.6
