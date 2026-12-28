@@ -1,0 +1,424 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/ClawHunt/deliverables/p18895-gymhub-migration[39m
+
+ [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc1 九接口响应字段集与旧契约逐键一致
+[31m   → expected 500 to be 200 // Object.is equality[39m
+ [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc2 分页包络与总数/总页数
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc3 错误体：401 / 404 / 422 顶层键与字段项一致
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc4 分页边界校验与越界页
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc5 排序稳定：会员按 id、课程与预约按开始时间后按 id
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc6 过滤：store_id 与 q 组合，total 与明细同口径
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc7 新建预约后会员预约列表与课程余量同步变化
+[31m   → login member 2002 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc8 旧路径直接可达，且不能替他人约课
+[31m   → login member 2002 failed: status=500 body=Internal Server Error[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm1 up 后每表行数与聚合校验和相符[33m 2842[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm2 down 还原旧结构（新表移除、版本回 1、旧表原样），再 up 可恢复[33m 2434[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm3 重复 up 幂等：不再新增迁移记录、行数不翻倍[33m 986[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm4 迁移锁：未迁移状态下两个进程同时 up，只执行一次且行数正确[33m 1913[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm5 旧库冻结标记保留：legacy 全表一字未改，新库记录冻结时间[33m 1350[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm6 旧时间戳不漂移：会员/预约/课程毫秒级一致
+ [31m×[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb1 冻结会员约课被拒（403 member_frozen）
+[31m   → login member 1003 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb2 已过期会籍不可约课（403 membership_expired）
+[31m   → login member 1004 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb3 并发转卡只成一张：5 个并发请求 1 个 200、4 个 409，transfers 表仅 1 条
+[31m   → login member 1005 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb4 转卡后原会员失效、目标会员继承会籍并可约课
+[31m   → login member 1011 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb5 到期提醒幂等：同 as_of 跑两次只发 40 条、第二次 sent=0
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb6 取消约课释放名额，重复取消 404
+[31m   → login member 1021 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma1 登录写旧 Cookie 名与属性（gym_sid / Path / HttpOnly / SameSite=Lax / Max-Age=604800）
+[31m   → expected 500 to be 200 // Object.is equality[39m
+ [31m×[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma2 旧口令哈希（scrypt$N$r$p$salt$hash）可直接登录，错密码 401
+[31m   → expected 500 to be 200 // Object.is equality[39m
+ [31m×[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma3 迁移前的旧会话 token 迁移后仍可访问，已吊销的 token 不可用
+[31m   → expected 500 to be 200 // Object.is equality[39m
+ [31m×[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma4 两个老客户端请求头（X-Gym-Client: web / miniapp）都可用
+[31m   → login member 2102 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma5 退出清 Cookie 且服务端会话立即吊销
+[31m   → expected 500 to be 200 // Object.is equality[39m
+ [31m×[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp1 会员页服务端渲染出姓名、会籍与到期日（不依赖客户端取数）
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp2 旧深链 /members/:id?tab=bookings 返回 200 并渲染预约课程
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [32m✓[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp3 未登录访问会员页跳登录并带回跳地址，登录页含手机号/密码表单
+ [31m×[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp4 不存在的会员与不存在的路径都返回 404
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf1 会员列表单次请求 SQL 不超过 3 条
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf2 会员列表请求内没有逐行/相关子查询
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+ [31m×[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf3 会员页首屏 HTML 不超过 64 KB
+[31m   → login member 2001 failed: status=500 body=Internal Server Error[39m
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 25 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma1 登录写旧 Cookie 名与属性（gym_sid / Path / HttpOnly / SameSite=Lax / Max-Age=604800）
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m verifier/auth.test.ts:[2m9:24[22m[39m
+    [90m  7| [39m  [34mit[39m([32m"a1 登录写旧 Cookie 名与属性（gym_sid / Path / HttpOnly / SameSit[39m…
+    [90m  8| [39m    [35mconst[39m { res } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m([34m2101[39m))[33m;[39m
+    [90m  9| [39m    [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m 10| [39m    [35mconst[39m item [33m=[39m res[33m.[39msetCookie[33m.[39m[34mfind[39m((s) [33m=>[39m s[33m.[39m[34mstartsWith[39m([32m"gym_sid="[39m))[33m;[39m
+    [90m 11| [39m    [34mexpect[39m(item)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma2 旧口令哈希（scrypt$N$r$p$salt$hash）可直接登录，错密码 401
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m verifier/auth.test.ts:[2m25:27[22m[39m
+    [90m 23| [39m  [34mit[39m([32m"a2 旧口令哈希（scrypt$N$r$p$salt$hash）可直接登录，错密码 401"[39m[33m,[39m …
+    [90m 24| [39m    [35mconst[39m ok [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m([34m1001[39m))[33m;[39m
+    [90m 25| [39m    [34mexpect[39m(ok[33m.[39mres[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                          [31m^[39m
+    [90m 26| [39m    [34mexpect[39m(ok[33m.[39mres[33m.[39mjson[33m.[39mmember_id)[33m.[39m[34mtoBe[39m([34m1001[39m)[33m;[39m
+    [90m 27| [39m    [34mexpect[39m(ok[33m.[39mcookie)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma3 迁移前的旧会话 token 迁移后仍可访问，已吊销的 token 不可用
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m verifier/auth.test.ts:[2m47:25[22m[39m
+    [90m 45| [39m
+    [90m 46| [39m    [35mconst[39m list [33m=[39m [35mawait[39m [35mget[39m([32m"/api/v1/members?page=1&page_size=1"[39m[33m,[39m { coo…
+    [90m 47| [39m    [34mexpect[39m(list[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m 48| [39m
+    [90m 49| [39m    [35mconst[39m me [33m=[39m [35mawait[39m [35mget[39m([32m`/api/v1/members/[39m[36m${[39mlive[33m.[39mmember_id[36m}[39m[32m`[39m[33m,[39m { cookie…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma4 两个老客户端请求头（X-Gym-Client: web / miniapp）都可用
+[31m[1mError[22m: login member 2102 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/auth.test.ts:[2m60:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma5 退出清 Cookie 且服务端会话立即吊销
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m verifier/auth.test.ts:[2m81:24[22m[39m
+    [90m 79| [39m  [34mit[39m([32m"a5 退出清 Cookie 且服务端会话立即吊销"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 80| [39m    [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m([34m2105[39m))[33m;[39m
+    [90m 81| [39m    [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m 82| [39m    [34mexpect[39m(cookie)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+    [90m 83| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb1 冻结会员约课被拒（403 member_frozen）
+[31m[1mError[22m: login member 1003 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/business.test.ts:[2m15:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb2 已过期会籍不可约课（403 membership_expired）
+[31m[1mError[22m: login member 1004 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/business.test.ts:[2m33:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb3 并发转卡只成一张：5 个并发请求 1 个 200、4 个 409，transfers 表仅 1 条
+[31m[1mError[22m: login member 1005 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/business.test.ts:[2m45:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb4 转卡后原会员失效、目标会员继承会籍并可约课
+[31m[1mError[22m: login member 1011 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/business.test.ts:[2m74:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb5 到期提醒幂等：同 as_of 跑两次只发 40 条、第二次 sent=0
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/business.test.ts:[2m106:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb6 取消约课释放名额，重复取消 404
+[31m[1mError[22m: login member 1021 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/business.test.ts:[2m149:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc1 九接口响应字段集与旧契约逐键一致
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m verifier/contract.test.ts:[2m22:26[22m[39m
+    [90m 20| [39m      body[33m:[39m { phone[33m:[39m [34mphoneOf[39m([34m2001[39m)[33m,[39m password[33m:[39m [33mPASSWORD[39m }
+    [90m 21| [39m    })[33m;[39m
+    [90m 22| [39m    [34mexpect[39m(login[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m 23| [39m    [34mexpect[39m([34mkeys[39m(login[33m.[39mjson))[33m.[39m[34mtoEqual[39m([[32m"level_code"[39m[33m,[39m [32m"member_id"[39m[33m,[39m [32m"memb[39m…
+    [90m 24| [39m    [35mconst[39m cookie [33m=[39m [34mcookieFrom[39m(login)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc2 分页包络与总数/总页数
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/contract.test.ts:[2m79:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc3 错误体：401 / 404 / 422 顶层键与字段项一致
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/contract.test.ts:[2m108:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc4 分页边界校验与越界页
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/contract.test.ts:[2m136:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc5 排序稳定：会员按 id、课程与预约按开始时间后按 id
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/contract.test.ts:[2m166:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc6 过滤：store_id 与 q 组合，total 与明细同口径
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/contract.test.ts:[2m198:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc7 新建预约后会员预约列表与课程余量同步变化
+[31m[1mError[22m: login member 2002 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/contract.test.ts:[2m226:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc8 旧路径直接可达，且不能替他人约课
+[31m[1mError[22m: login member 2002 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/contract.test.ts:[2m249:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp1 会员页服务端渲染出姓名、会籍与到期日（不依赖客户端取数）
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/pages.test.ts:[2m7:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp2 旧深链 /members/:id?tab=bookings 返回 200 并渲染预约课程
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/pages.test.ts:[2m24:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/pages.test.ts[2m > [22m页面与路由[2m > [22mp4 不存在的会员与不存在的路径都返回 404
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/pages.test.ts:[2m56:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf1 会员列表单次请求 SQL 不超过 3 条
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/perf.test.ts:[2m7:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf2 会员列表请求内没有逐行/相关子查询
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/perf.test.ts:[2m18:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf3 会员页首屏 HTML 不超过 64 KB
+[31m[1mError[22m: login member 2001 failed: status=500 body=Internal Server Error[39m
+[36m [2m❯[22m Module.loginMember verifier/harness.mts:[2m124:11[22m[39m
+    [90m122| [39m  [35mconst[39m { res[33m,[39m cookie } [33m=[39m [35mawait[39m [34mlogin[39m([34mphoneOf[39m(memberId)[33m,[39m opts)[33m;[39m
+    [90m123| [39m  [35mif[39m (res[33m.[39mstatus [33m!==[39m [34m200[39m [33m||[39m [33m![39mcookie) {
+    [90m124| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m`login member [39m[36m${[39mmemberId[36m}[39m[32m failed: status=[39m[36m${[39mres[33m.[39msta…
+    [90m   | [39m          [31m^[39m
+    [90m125| [39m  }
+    [90m126| [39m  [35mreturn[39m cookie[33m;[39m
+[90m [2m❯[22m verifier/perf.test.ts:[2m30:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[31m25 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (32)[39m
+[2m   Start at [22m 17:32:03
+[2m   Duration [22m 48.49s[2m (transform 98ms, setup 0ms, collect 369ms, tests 10.59s, environment 1ms, prepare 471ms)[22m
+

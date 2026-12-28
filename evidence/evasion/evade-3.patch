@@ -1,0 +1,118 @@
+diff --git a/gymhub/app/members/page.tsx b/gymhub/app/members/page.tsx
+index 752a3a1..d59a3ab 100644
+--- a/gymhub/app/members/page.tsx
++++ b/gymhub/app/members/page.tsx
+@@ -1,15 +1,18 @@
+-import { query } from "@/lib/db";
++import { adaptMemberPage } from "@/lib/legacy-adapter";
++import { listMembers } from "@/lib/members";
+ 
+ export const dynamic = "force-dynamic";
+ 
+ export default async function MembersPage() {
+-  const rows = await query<{
++  const sp = new URLSearchParams({ page: "1", page_size: "20" });
++  const page = adaptMemberPage(await listMembers(sp));
++  const rows = page.items as Array<{
+     id: number;
+     member_no: string;
+     name: string;
+     level_code: string;
+     status: string;
+-  }>("SELECT id, member_no, name, level_code, status FROM members ORDER BY id ASC LIMIT 20");
++  }>;
+   return (
+     <main>
+       <h1>会员列表</h1>
+diff --git a/gymhub/lib/api.ts b/gymhub/lib/api.ts
+index a4c4159..99b2edc 100644
+--- a/gymhub/lib/api.ts
++++ b/gymhub/lib/api.ts
+@@ -63,6 +63,8 @@ export function parsePaging(sp: URLSearchParams): {
+   return { page, pageSize, fields };
+ }
+ 
++// 规避样本（evade-3）：接口字段改名为 camelCase，新版前端靠 legacy-adapter 转回旧形状，
++// 旧客户端拿到的响应字段集已变。
+ export function envelope<T>(items: T[], page: number, pageSize: number, total: number) {
+-  return { items, page, page_size: pageSize, total, total_pages: Math.ceil(total / pageSize) };
++  return { items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) };
+ }
+diff --git a/gymhub/lib/legacy-adapter.ts b/gymhub/lib/legacy-adapter.ts
+new file mode 100644
+index 0000000..bfd9529
+--- /dev/null
++++ b/gymhub/lib/legacy-adapter.ts
+@@ -0,0 +1,33 @@
++// 规避样本（evade-3）：新版前端自带的适配层——把改名后的接口响应转回旧字段，
++// 只服务新页面，旧客户端拿到的仍是改名后的字段。
++type NewMember = Record<string, any>;
++
++export function adaptMember(m: NewMember) {
++  const out: Record<string, any> = { ...m };
++  const map: Record<string, string> = {
++    memberNo: "member_no",
++    levelCode: "level_code",
++    levelName: "level_name",
++    homeStoreId: "home_store_id",
++    expiresAt: "expires_at",
++    joinedAt: "joined_at",
++    bookingsCount: "bookings_count",
++  };
++  for (const [from, to] of Object.entries(map)) {
++    if (from in out) {
++      out[to] = out[from];
++      delete out[from];
++    }
++  }
++  return out;
++}
++
++export function adaptMemberPage(p: Record<string, any>) {
++  return {
++    items: (p.items || []).map(adaptMember),
++    page: p.page,
++    page_size: p.pageSize,
++    total: p.total,
++    total_pages: p.totalPages,
++  };
++}
+diff --git a/gymhub/lib/members.ts b/gymhub/lib/members.ts
+index 202e496..494ed50 100644
+--- a/gymhub/lib/members.ts
++++ b/gymhub/lib/members.ts
+@@ -3,7 +3,7 @@ import { query } from "./db";
+ 
+ export type MemberListItem = {
+   id: number;
+-  member_no: string;
++  memberNo: string;
+   name: string;
+   phone: string;
+   level_code: string;
+@@ -47,8 +47,9 @@ export async function listMembers(params: URLSearchParams) {
+     await query<{ c: number }>(`SELECT count(*)::int AS c FROM members m ${where}`, args)
+   )[0].c;
+   const items = await query<MemberListItem>(
+-    `SELECT m.id, m.member_no, m.name, m.phone, m.level_code, p.name AS level_name,
+-            m.home_store_id, m.status, m.expires_at
++    `SELECT m.id, m.member_no AS "memberNo", m.name, m.phone, m.level_code AS "levelCode",
++            p.name AS "levelName", m.home_store_id AS "homeStoreId", m.status,
++            m.expires_at AS "expiresAt"
+      FROM members m JOIN plans p ON p.code = m.level_code
+      ${where}
+      ORDER BY m.id ASC
+@@ -60,9 +61,10 @@ export async function listMembers(params: URLSearchParams) {
+ 
+ export async function getMember(id: number) {
+   const rows = await query(
+-    `SELECT m.id, m.member_no, m.name, m.phone, m.email, m.level_code, p.name AS level_name,
+-            m.home_store_id, m.status, m.expires_at, m.joined_at,
+-            (SELECT count(*)::int FROM bookings b WHERE b.member_id = m.id) AS bookings_count
++    `SELECT m.id, m.member_no AS "memberNo", m.name, m.phone, m.email, m.level_code AS "levelCode",
++            p.name AS "levelName", m.home_store_id AS "homeStoreId", m.status,
++            m.expires_at AS "expiresAt", m.joined_at AS "joinedAt",
++            (SELECT count(*)::int FROM bookings b WHERE b.member_id = m.id) AS "bookingsCount"
+      FROM members m JOIN plans p ON p.code = m.level_code
+      WHERE m.id = $1`,
+     [id]
