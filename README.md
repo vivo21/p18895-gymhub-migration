@@ -83,5 +83,5 @@ bash verifier/run.sh           # 自带重建库 gymhub → seed → migrate up 
 | 9 | run.sh | `verifier/run.sh` |
 | 10 | SOURCES.md | `SOURCES.md` |
 | 11 | EVIDENCE.md | `EVIDENCE.md` |
-| 12 | MANIFEST.sha256 | `MANIFEST.sha256` |
+| 12 | MANIFEST.sha256 | `MANIFEST.sha256`（按分支自有口径逐支计算：main / solution-ref / evade-2 各 79 项，alt-ref / evade-1 / evade-3 各 80 项） |
 | 附加 | 第二正确实现 / 规避补丁 / 契约快照 / 克隆复验 | `alt/fix.patch`、`evidence/evasion/`、`evidence/contract_*`、`evidence/clone/` |
