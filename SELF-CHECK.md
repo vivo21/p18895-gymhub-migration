@@ -65,7 +65,8 @@
 - 文档中出现的所有数字均可在原始输出中回读：分支判分账（`evidence/runs/*` 的 `Tests` / `Duration` 行）、
   克隆数字（`evidence/clone/*`）、版本（`evidence/versions.txt`）、种子（`evidence/seed.json`）、
   校验和（本机 `migrate.js up` stdout，`EVIDENCE.md` §4）、快照（`evidence/contract_compare.txt` 末行）。
-- 文档与证据目录不含禁词（按词形描述核对，不写字面量；全仓 `grep -rniE` 0 命中）。
+- 文档与证据目录不含禁词（按词形描述核对，不写字面量；源文件与文档 `grep -rniE` 0 命中）。
+- 合法残留词形申报：`package-lock.json` 依赖清单中的上游包名含英文禁词词根（npm 工具链元数据，非文案）。
 - `MANIFEST.sha256` **按分支自有口径**逐支计算（覆盖该分支除自身外的全部 tracked 文件；六分支代码不同，清单哈希也不同）：
   `main` 79 项、`solution-ref` 79 项、`alt-ref` 80 项（多 `gymhub/lib/queries.ts`）、`evade-1` 80 项（多 `gymhub/middleware.ts`）、
   `evade-2` 79 项、`evade-3` 80 项（多 `gymhub/lib/legacy-adapter.ts`）。在各自分支的全新空目录克隆里
