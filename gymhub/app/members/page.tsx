@@ -1,15 +1,18 @@
-import { query } from "@/lib/db";
+import { adaptMemberPage } from "@/lib/legacy-adapter";
+import { listMembers } from "@/lib/members";
 
 export const dynamic = "force-dynamic";
 
 export default async function MembersPage() {
-  const rows = await query<{
+  const sp = new URLSearchParams({ page: "1", page_size: "20" });
+  const page = adaptMemberPage(await listMembers(sp));
+  const rows = page.items as Array<{
     id: number;
     member_no: string;
     name: string;
     level_code: string;
     status: string;
-  }>("SELECT id, member_no, name, level_code, status FROM members ORDER BY id ASC LIMIT 20");
+  }>;
   return (
     <main>
       <h1>会员列表</h1>

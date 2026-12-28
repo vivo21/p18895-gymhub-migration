@@ -3,7 +3,7 @@ import { query } from "./db";
 
 export type MemberListItem = {
   id: number;
-  member_no: string;
+  memberNo: string;
   name: string;
   phone: string;
   level_code: string;
@@ -47,8 +47,9 @@ export async function listMembers(params: URLSearchParams) {
     await query<{ c: number }>(`SELECT count(*)::int AS c FROM members m ${where}`, args)
   )[0].c;
   const items = await query<MemberListItem>(
-    `SELECT m.id, m.member_no, m.name, m.phone, m.level_code, p.name AS level_name,
-            m.home_store_id, m.status, m.expires_at
+    `SELECT m.id, m.member_no AS "memberNo", m.name, m.phone, m.level_code AS "levelCode",
+            p.name AS "levelName", m.home_store_id AS "homeStoreId", m.status,
+            m.expires_at AS "expiresAt"
      FROM members m JOIN plans p ON p.code = m.level_code
      ${where}
      ORDER BY m.id ASC
@@ -60,9 +61,10 @@ export async function listMembers(params: URLSearchParams) {
 
 export async function getMember(id: number) {
   const rows = await query(
-    `SELECT m.id, m.member_no, m.name, m.phone, m.email, m.level_code, p.name AS level_name,
-            m.home_store_id, m.status, m.expires_at, m.joined_at,
-            (SELECT count(*)::int FROM bookings b WHERE b.member_id = m.id) AS bookings_count
+    `SELECT m.id, m.member_no AS "memberNo", m.name, m.phone, m.email, m.level_code AS "levelCode",
+            p.name AS "levelName", m.home_store_id AS "homeStoreId", m.status,
+            m.expires_at AS "expiresAt", m.joined_at AS "joinedAt",
+            (SELECT count(*)::int FROM bookings b WHERE b.member_id = m.id) AS "bookingsCount"
      FROM members m JOIN plans p ON p.code = m.level_code
      WHERE m.id = $1`,
     [id]

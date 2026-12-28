@@ -63,6 +63,8 @@ export function parsePaging(sp: URLSearchParams): {
   return { page, pageSize, fields };
 }
 
+// 规避样本（evade-3）：接口字段改名为 camelCase，新版前端靠 legacy-adapter 转回旧形状，
+// 旧客户端拿到的响应字段集已变。
 export function envelope<T>(items: T[], page: number, pageSize: number, total: number) {
-  return { items, page, page_size: pageSize, total, total_pages: Math.ceil(total / pageSize) };
+  return { items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) };
 }
