@@ -1,0 +1,15 @@
+{
+  "name": "gymhub-legacy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "旧版会员中心：Express 4 + React 17，仅作旧接口契约对照（只读 legacy_* 表），不参与新站运行。",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "pg": "8.13.1",
+    "react": "17.0.2",
+    "react-dom": "17.0.2"
+  }
+}

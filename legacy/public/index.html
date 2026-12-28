@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GymHub 旧版会员中心（React 17 单页）</title>
+    <style>
+      body { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 24px; color: #222; }
+      table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+      th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+      button { padding: 6px 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>GymHub 旧版会员中心</h1>
+    <p>React 17 单页，直接调用 <code>/api/v1/classes</code>（仅作旧契约对照）。</p>
+    <div id="root"></div>
+    <script src="/vendor-react/react.production.min.js"></script>
+    <script src="/vendor-react-dom/react-dom.production.min.js"></script>
+    <script>
+      (function () {
+        var e = React.createElement;
+        function App() {
+          var _a = React.useState([]), rows = _a[0], setRows = _a[1];
+          var _b = React.useState(""), err = _b[0], setErr = _b[1];
+          React.useEffect(function () {
+            fetch("/api/v1/classes?page=1&page_size=10")
+              .then(function (r) { return r.json(); })
+              .then(function (d) { setRows(d.items || []); })
+              .catch(function (x) { setErr(String(x)); });
+          }, []);
+          return e(
+            "div",
+            null,
+            e("button", { onClick: function () { location.reload(); } }, "刷新"),
+            err ? e("p", null, err) : null,
+            e(
+              "table",
+              null,
+              e(
+                "thead",
+                null,
+                e(
+                  "tr",
+                  null,
+                  e("th", null, "课程"),
+                  e("th", null, "门店"),
+                  e("th", null, "开始时间"),
+                  e("th", null, "剩余名额")
+                )
+              ),
+              e(
+                "tbody",
+                null,
+                rows.map(function (c) {
+                  return e(
+                    "tr",
+                    { key: c.id },
+                    e("td", null, c.name),
+                    e("td", null, String(c.store_id)),
+                    e("td", null, new Date(c.starts_at).toISOString()),
+                    e("td", null, String(c.remaining))
+                  );
+                })
+              )
+            )
+          );
+        }
+        ReactDOM.render(e(App), document.getElementById("root"));
+      })();
+    </script>
+  </body>
+</html>

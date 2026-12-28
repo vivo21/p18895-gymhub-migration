@@ -1,0 +1,7 @@
+node_modules/
+gymhub/node_modules/
+legacy/node_modules/
+gymhub/.next/
+gymhub/tsconfig.tsbuildinfo
+.verifier-sql.log
+*.log

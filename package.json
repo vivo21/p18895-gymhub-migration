@@ -1,0 +1,25 @@
+{
+  "name": "gymhub-migration-task",
+  "private": true,
+  "workspaces": [
+    "gymhub",
+    "legacy"
+  ],
+  "scripts": {
+    "build": "npm run build -w gymhub",
+    "start": "npm run start -w gymhub --",
+    "seed": "node gymhub/scripts/seed.mjs",
+    "migrate": "node gymhub/scripts/migrate.js",
+    "legacy": "npm run start -w legacy",
+    "verifier": "bash verifier/run.sh"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "@types/pg": "8.11.10",
+    "@types/react": "19.0.2",
+    "@types/react-dom": "19.0.2",
+    "pg": "8.13.1",
+    "typescript": "5.7.2",
+    "vitest": "2.1.8"
+  }
+}
