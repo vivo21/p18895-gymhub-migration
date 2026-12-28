@@ -1,4 +1,4 @@
-import { errorResponse, fail, ok, readBody } from "@/lib/api";
+import { errorResponse, fail, ok, readBody, validationError, type FieldError } from "@/lib/api";
 import { SESSION_TTL_SEC, cookieHeader, createSession, verifyPassword } from "@/lib/auth";
 import { query } from "@/lib/db";
 
@@ -7,7 +7,10 @@ export async function POST(req: Request) {
     const body = await readBody(req);
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
-    if (!phone || !password) return fail(400, "invalid_body");
+    const fields: FieldError[] = [];
+    if (!phone) fields.push({ field: "phone", message: "is required" });
+    if (!password) fields.push({ field: "password", message: "is required" });
+    if (fields.length) throw validationError(fields);
 
     const rows = await query<{
       id: number;

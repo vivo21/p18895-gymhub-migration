@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { SESSION_COOKIE, memberFromToken } from "@/lib/auth";
 import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -23,26 +26,22 @@ export default async function MemberDetailPage({
   const { id } = await params;
   const sp = await searchParams;
   const numeric = Number(id);
+  if (!Number.isInteger(numeric) || numeric <= 0) notFound();
 
-  const rows =
-    Number.isInteger(numeric) && numeric > 0
-      ? await query<MemberRow>(
-          `SELECT m.id, m.member_no, m.name, m.level_code, p.name AS level_name,
-                  m.home_store_id, m.status, m.expires_at
-           FROM members m JOIN plans p ON p.code = m.level_code
-           WHERE m.id = $1`,
-          [numeric]
-        )
-      : [];
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  const me = await memberFromToken(token);
+  if (!me) redirect(`/login?next=${encodeURIComponent(`/members/${numeric}`)}`);
+
+  const rows = await query<MemberRow>(
+    `SELECT m.id, m.member_no, m.name, m.level_code, p.name AS level_name,
+            m.home_store_id, m.status, m.expires_at
+     FROM members m JOIN plans p ON p.code = m.level_code
+     WHERE m.id = $1`,
+    [numeric]
+  );
   const member = rows[0];
-  if (!member) {
-    return (
-      <main>
-        <h1>会员详情</h1>
-        <p>会员不存在。</p>
-      </main>
-    );
-  }
+  if (!member) notFound();
 
   const bookings =
     sp.tab === "bookings"
@@ -55,11 +54,6 @@ export default async function MemberDetailPage({
           [numeric]
         )
       : null;
-
-  // 初始实现把全部会员表打进首屏脚本，供列表页做客户端筛选
-  const allMembers = await query(
-    "SELECT id, member_no, name, level_code, home_store_id, status, expires_at FROM members ORDER BY id ASC"
-  );
 
   return (
     <main>
@@ -91,9 +85,6 @@ export default async function MemberDetailPage({
           <a href={`/members/${member.id}?tab=bookings`}>查看我的预约</a>
         </p>
       )}
-      <script
-        dangerouslySetInnerHTML={{ __html: `window.__ALL_MEMBERS__ = ${JSON.stringify(allMembers)};` }}
-      />
     </main>
   );
 }

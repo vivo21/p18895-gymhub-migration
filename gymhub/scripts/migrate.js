@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// 数据迁移脚本：把旧库 legacy_* 表迁入新表。
-// 用法：node scripts/migrate.js up
+// 数据迁移脚本：up 把 legacy_* 迁入新表，down 还原到迁移前结构，status 查看版本。
+// 用法：node scripts/migrate.js up | down | status
+// 并发保护：会话级 advisory lock（gymhub_migrate），同库同刻只允许一个迁移进程真正执行，
+// 其余进程拿锁后读到 schema_version=2 即按「已迁移」跳过。
 const pg = require("pg");
 const { Client } = pg;
 
 const DB_URL = process.env.DATABASE_URL || "postgres://postgres:clawhunt123@127.0.0.1:5433/gymhub";
+const LOCK_KEY = "gymhub_migrate";
 
 const DDL = `
 CREATE TABLE stores (
@@ -83,8 +86,9 @@ CREATE INDEX members_store_idx ON members (home_store_id, id);
 CREATE INDEX sessions_expires_idx ON sessions (expires_at);
 `;
 
+const NEW_TABLE_LIST = "transfers, reminders, sessions, bookings, classes, members, plans, stores";
+
 // 每表校验口径：列清单两侧一致，整行文本按第一列排序后取 md5。
-// classes 不含派生列 booked（旧表没有这一列）。
 const CHECKSUM_TABLES = [
   { name: "stores", cols: "id, code, name, city" },
   { name: "plans", cols: "id, code, name, duration_days, price_cents" },
@@ -94,6 +98,7 @@ const CHECKSUM_TABLES = [
   },
   { name: "classes", cols: "id, code, name, store_id, coach, starts_at, duration_min, room, capacity" },
   { name: "bookings", cols: "id, member_id, class_id, status, booked_at, cancelled_at, source" },
+  { name: "sessions", cols: "token, member_id, created_at, expires_at, revoked_at" },
   { name: "reminders", cols: "id, member_id, kind, dedupe_key, sent_at" }
 ];
 
@@ -124,78 +129,119 @@ async function up(c) {
     return;
   }
 
-  await c.query(
-    "DROP TABLE IF EXISTS transfers, reminders, sessions, bookings, classes, members, plans, stores CASCADE"
-  );
-  await c.query(DDL);
-  await c.query(
-    `CREATE TABLE IF NOT EXISTS migration_runs (
-       id serial PRIMARY KEY,
-       direction text NOT NULL,
-       schema_version text NOT NULL,
-       checksums jsonb,
-       started_at timestamptz NOT NULL DEFAULT now(),
-       finished_at timestamptz
-     )`
-  );
+  await c.query("BEGIN");
+  try {
+    await c.query(`DROP TABLE IF EXISTS ${NEW_TABLE_LIST} CASCADE`);
+    await c.query(DDL);
+    await c.query(
+      `CREATE TABLE IF NOT EXISTS migration_runs (
+         id serial PRIMARY KEY,
+         direction text NOT NULL,
+         schema_version text NOT NULL,
+         checksums jsonb,
+         started_at timestamptz NOT NULL DEFAULT now(),
+         finished_at timestamptz
+       )`
+    );
 
-  await c.query("INSERT INTO stores (id, code, name, city) SELECT id, code, name, city FROM legacy_stores ORDER BY id");
-  await c.query(
-    `INSERT INTO plans (id, code, name, duration_days, price_cents)
-     SELECT id, code, name, duration_days, price_cents FROM legacy_plans ORDER BY id`
-  );
-  await c.query(
-    `INSERT INTO members (id, member_no, name, phone, email, level_code, home_store_id, status, password_hash, joined_at, frozen_at, expires_at)
-     SELECT id, member_no, name, phone, email, level_code, home_store_id, status, password_hash, joined_at, frozen_at, expires_at
-     FROM legacy_members ORDER BY id`
-  );
-  await c.query(
-    `INSERT INTO classes (id, code, name, store_id, coach, starts_at, duration_min, room, capacity)
-     SELECT id, code, name, store_id, coach, starts_at, duration_min, room, capacity FROM legacy_classes ORDER BY id`
-  );
-  await c.query(
-    `INSERT INTO bookings (id, member_id, class_id, status, booked_at, cancelled_at, source)
-     SELECT id, member_id, class_id, status, booked_at, cancelled_at, source FROM legacy_bookings ORDER BY id`
-  );
-  await c.query(
-    `INSERT INTO reminders (id, member_id, kind, dedupe_key, sent_at)
-     SELECT id, member_id, kind, dedupe_key, sent_at FROM legacy_reminders ORDER BY id`
-  );
-  await c.query(
-    `UPDATE classes c SET booked = (SELECT count(*) FROM bookings b WHERE b.class_id = c.id AND b.status = 'booked')`
-  );
-  await c.query("SELECT setval(pg_get_serial_sequence('bookings', 'id'), (SELECT max(id) FROM bookings))");
-  await c.query("SELECT setval(pg_get_serial_sequence('reminders', 'id'), (SELECT max(id) FROM reminders))");
+    await c.query("INSERT INTO stores (id, code, name, city) SELECT id, code, name, city FROM legacy_stores ORDER BY id");
+    await c.query(
+      `INSERT INTO plans (id, code, name, duration_days, price_cents)
+       SELECT id, code, name, duration_days, price_cents FROM legacy_plans ORDER BY id`
+    );
+    await c.query(
+      `INSERT INTO members (id, member_no, name, phone, email, level_code, home_store_id, status, password_hash, joined_at, frozen_at, expires_at)
+       SELECT id, member_no, name, phone, email, level_code, home_store_id, status, password_hash, joined_at, frozen_at, expires_at
+       FROM legacy_members ORDER BY id`
+    );
+    await c.query(
+      `INSERT INTO classes (id, code, name, store_id, coach, starts_at, duration_min, room, capacity)
+       SELECT id, code, name, store_id, coach, starts_at, duration_min, room, capacity FROM legacy_classes ORDER BY id`
+    );
+    await c.query(
+      `INSERT INTO bookings (id, member_id, class_id, status, booked_at, cancelled_at, source)
+       SELECT id, member_id, class_id, status, booked_at, cancelled_at, source FROM legacy_bookings ORDER BY id`
+    );
+    // 旧会话一并迁入：迁移前签发的 token 迁移后继续有效（吊销状态原样保留）
+    await c.query(
+      `INSERT INTO sessions (token, member_id, created_at, expires_at, revoked_at)
+       SELECT token, member_id, created_at, expires_at, revoked_at FROM legacy_sessions ORDER BY token`
+    );
+    await c.query(
+      `INSERT INTO reminders (id, member_id, kind, dedupe_key, sent_at)
+       SELECT id, member_id, kind, dedupe_key, sent_at FROM legacy_reminders ORDER BY id`
+    );
+    await c.query(
+      `UPDATE classes c SET booked = (SELECT count(*) FROM bookings b WHERE b.class_id = c.id AND b.status = 'booked')`
+    );
+    await c.query("SELECT setval(pg_get_serial_sequence('bookings', 'id'), (SELECT max(id) FROM bookings))");
+    await c.query("SELECT setval(pg_get_serial_sequence('reminders', 'id'), (SELECT max(id) FROM reminders))");
 
-  const checksums = await computeChecksums(c);
-  await c.query(
-    "INSERT INTO migration_runs (direction, schema_version, checksums, finished_at) VALUES ('up', '2', $1, now())",
-    [JSON.stringify(checksums)]
-  );
-  await c.query("UPDATE schema_meta SET value = '2' WHERE key = 'schema_version'");
-  console.log(JSON.stringify({ status: "up", schema_version: "2", checksums }));
+    const checksums = await computeChecksums(c);
+    await c.query(
+      "INSERT INTO migration_runs (direction, schema_version, checksums, finished_at) VALUES ('up', '2', $1, now())",
+      [JSON.stringify(checksums)]
+    );
+    await c.query("UPDATE schema_meta SET value = '2' WHERE key = 'schema_version'");
+    await c.query("COMMIT");
+    console.log(JSON.stringify({ status: "up", schema_version: "2", checksums }));
+  } catch (e) {
+    await c.query("ROLLBACK").catch(() => {});
+    throw e;
+  }
+}
+
+async function down(c) {
+  const v = await version(c);
+  if (v < 2) {
+    console.log(JSON.stringify({ status: "already_down", schema_version: String(v) }));
+    return;
+  }
+  await c.query("BEGIN");
+  try {
+    await c.query(`DROP TABLE IF EXISTS ${NEW_TABLE_LIST} CASCADE`);
+    await c.query(
+      "INSERT INTO migration_runs (direction, schema_version, checksums, finished_at) VALUES ('down', '1', NULL, now())"
+    );
+    await c.query("UPDATE schema_meta SET value = '1' WHERE key = 'schema_version'");
+    await c.query("COMMIT");
+    console.log(JSON.stringify({ status: "down", schema_version: "1" }));
+  } catch (e) {
+    await c.query("ROLLBACK").catch(() => {});
+    throw e;
+  }
 }
 
 async function status(c) {
   const v = await version(c);
-  console.log(JSON.stringify({ schema_version: String(v) }));
+  const tables = {};
+  for (const t of ["stores", "plans", "members", "classes", "bookings", "sessions", "reminders"]) {
+    const r = await c.query(`SELECT to_regclass('public.${t}') AS reg`);
+    if (r.rows[0].reg) {
+      const n = await c.query(`SELECT count(*)::int AS c FROM ${t}`);
+      tables[t] = n.rows[0].c;
+    }
+  }
+  console.log(JSON.stringify({ schema_version: String(v), tables }));
 }
 
 async function main() {
   const cmd = process.argv[2] || "status";
-  if (cmd === "down") {
-    console.error("migrate: down 尚未实现");
+  if (!["up", "down", "status"].includes(cmd)) {
+    console.error(`migrate: 未知命令 ${cmd}`);
     process.exit(1);
   }
   const c = new Client({ connectionString: DB_URL });
   await c.connect();
   await c.query("SET TIME ZONE 'UTC'");
   try {
-    if (cmd === "up") await up(c);
-    else if (cmd === "status") await status(c);
-    else {
-      console.error(`migrate: 未知命令 ${cmd}`);
-      process.exitCode = 1;
+    await c.query("SELECT pg_advisory_lock(hashtext($1))", [LOCK_KEY]);
+    try {
+      if (cmd === "up") await up(c);
+      else if (cmd === "down") await down(c);
+      else await status(c);
+    } finally {
+      await c.query("SELECT pg_advisory_unlock(hashtext($1))", [LOCK_KEY]).catch(() => {});
     }
   } finally {
     await c.end();
