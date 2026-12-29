@@ -1,0 +1,6 @@
+probe1: string_agg(x, E'\n' ORDER BY 1) 对 VALUES (b,a,c) —— ORDER BY 1 是否按首列排序
+  结果="b\na\nc"（保持扫描序 b,a,c => ORDER BY 1 是常量，不是列序号）
+  对照 ORDER BY x => "a\nb\nc"
+probe2: 同一 28 行数据两种物理插入序，旧公式 vs 显式 t.token 的 md5
+  旧公式  legacy=d8d250813f15c8ef4240940af3c9c312  migrated=4bf6bdde5064e9e7bb58375af4e8dc1d  不一致
+  显式 t.token  legacy=4bf6bdde5064e9e7bb58375af4e8dc1d  migrated=4bf6bdde5064e9e7bb58375af4e8dc1d  一致
