@@ -83,24 +83,29 @@ CREATE INDEX members_store_idx ON members (home_store_id, id);
 CREATE INDEX sessions_expires_idx ON sessions (expires_at);
 `;
 
-// 每表校验口径：列清单两侧一致，整行文本按第一列排序后取 md5。
+// 每表校验口径：列清单两侧一致，按显式排序键排序后取 md5。
 // classes 不含派生列 booked（旧表没有这一列）。
+// 排序键必须显式：聚合内 `ORDER BY 1` 会被 PostgreSQL 当作常量 1（不生效），
+// 拼接顺序退化为物理扫描顺序；sessions 在迁移时按 token 重排插入，物理序与
+// legacy 不同，摘要必然不一致（返工 6170，2026-12-29）。故 sessions 按 token、
+// 其余按 id 显式排序。
 const CHECKSUM_TABLES = [
-  { name: "stores", cols: "id, code, name, city" },
-  { name: "plans", cols: "id, code, name, duration_days, price_cents" },
+  { name: "stores", cols: "id, code, name, city", ord: "t.id" },
+  { name: "plans", cols: "id, code, name, duration_days, price_cents", ord: "t.id" },
   {
     name: "members",
-    cols: "id, member_no, name, phone, email, level_code, home_store_id, status, joined_at, frozen_at, expires_at"
+    cols: "id, member_no, name, phone, email, level_code, home_store_id, status, joined_at, frozen_at, expires_at",
+    ord: "t.id"
   },
-  { name: "classes", cols: "id, code, name, store_id, coach, starts_at, duration_min, room, capacity" },
-  { name: "bookings", cols: "id, member_id, class_id, status, booked_at, cancelled_at, source" },
-  { name: "reminders", cols: "id, member_id, kind, dedupe_key, sent_at" }
+  { name: "classes", cols: "id, code, name, store_id, coach, starts_at, duration_min, room, capacity", ord: "t.id" },
+  { name: "bookings", cols: "id, member_id, class_id, status, booked_at, cancelled_at, source", ord: "t.id" },
+  { name: "reminders", cols: "id, member_id, kind, dedupe_key, sent_at", ord: "t.id" }
 ];
 
-async function tableChecksum(c, table, cols) {
+async function tableChecksum(c, table, cols, ord) {
   const r = await c.query(
     `SELECT count(*)::int AS rows,
-            md5(coalesce(string_agg(t::text, E'\\n' ORDER BY 1), '')) AS md5
+            md5(coalesce(string_agg(t::text, E'\\n' ORDER BY ${ord}), '')) AS md5
      FROM (SELECT ${cols} FROM ${table}) t`
   );
   return { rows: r.rows[0].rows, md5: r.rows[0].md5 };
@@ -108,7 +113,7 @@ async function tableChecksum(c, table, cols) {
 
 async function computeChecksums(c) {
   const out = {};
-  for (const t of CHECKSUM_TABLES) out[t.name] = await tableChecksum(c, t.name, t.cols);
+  for (const t of CHECKSUM_TABLES) out[t.name] = await tableChecksum(c, t.name, t.cols, t.ord);
   return out;
 }
 
