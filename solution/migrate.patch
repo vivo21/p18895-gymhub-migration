@@ -712,7 +712,7 @@ index 674aef4..202e496 100644
 +  return envelope(items, page, pageSize, total);
  }
 diff --git a/gymhub/scripts/migrate.js b/gymhub/scripts/migrate.js
-index 25ea595..391281a 100644
+index 2814f92..7495c71 100644
 --- a/gymhub/scripts/migrate.js
 +++ b/gymhub/scripts/migrate.js
 @@ -1,10 +1,13 @@
@@ -731,26 +731,32 @@ index 25ea595..391281a 100644
  
  const DDL = `
  CREATE TABLE stores (
-@@ -83,8 +86,9 @@ CREATE INDEX members_store_idx ON members (home_store_id, id);
+@@ -83,12 +86,12 @@ CREATE INDEX members_store_idx ON members (home_store_id, id);
  CREATE INDEX sessions_expires_idx ON sessions (expires_at);
  `;
  
 +const NEW_TABLE_LIST = "transfers, reminders, sessions, bookings, classes, members, plans, stores";
 +
- // 每表校验口径：列清单两侧一致，整行文本按第一列排序后取 md5。
+ // 每表校验口径：列清单两侧一致，按显式排序键排序后取 md5。
 -// classes 不含派生列 booked（旧表没有这一列）。
+ // 排序键必须显式：聚合内 `ORDER BY 1` 会被 PostgreSQL 当作常量 1（不生效），
+-// 拼接顺序退化为物理扫描顺序；sessions 在迁移时按 token 重排插入，物理序与
+-// legacy 不同，摘要必然不一致（返工 6170，2026-12-29）。故 sessions 按 token、
+-// 其余按 id 显式排序。
++// 拼接顺序退化为物理扫描顺序；sessions 按 token 重排插入，与 legacy 物理序不同，
++// 摘要必不一致（返工 6170）。故 sessions 按 token、其余按 id 显式排序。
  const CHECKSUM_TABLES = [
-   { name: "stores", cols: "id, code, name, city" },
-   { name: "plans", cols: "id, code, name, duration_days, price_cents" },
-@@ -94,6 +98,7 @@ const CHECKSUM_TABLES = [
+   { name: "stores", cols: "id, code, name, city", ord: "t.id" },
+   { name: "plans", cols: "id, code, name, duration_days, price_cents", ord: "t.id" },
+@@ -99,6 +102,7 @@ const CHECKSUM_TABLES = [
    },
-   { name: "classes", cols: "id, code, name, store_id, coach, starts_at, duration_min, room, capacity" },
-   { name: "bookings", cols: "id, member_id, class_id, status, booked_at, cancelled_at, source" },
-+  { name: "sessions", cols: "token, member_id, created_at, expires_at, revoked_at" },
-   { name: "reminders", cols: "id, member_id, kind, dedupe_key, sent_at" }
+   { name: "classes", cols: "id, code, name, store_id, coach, starts_at, duration_min, room, capacity", ord: "t.id" },
+   { name: "bookings", cols: "id, member_id, class_id, status, booked_at, cancelled_at, source", ord: "t.id" },
++  { name: "sessions", cols: "token, member_id, created_at, expires_at, revoked_at", ord: "t.token" },
+   { name: "reminders", cols: "id, member_id, kind, dedupe_key, sent_at", ord: "t.id" }
  ];
  
-@@ -124,78 +129,119 @@ async function up(c) {
+@@ -129,78 +133,119 @@ async function up(c) {
      return;
    }
  
