@@ -1,0 +1,48 @@
+{"ts":"2026-12-29T14:58:09.042Z","step":"db_ready","note":"fresh DB + seed + migrate up"}
+{"ts":"2026-12-29T14:58:38.766Z","step":"build_done"}
+{"ts":"2026-12-29T14:58:40.808Z","step":"server_up","port":8207}
+{"ts":"2026-12-29T14:58:40.856Z","step":"picked_token","token_tail":"d44be9ff","migrated_expires":"2027-01-29T14:58:07.698Z","legacy_expires":"2027-01-29T14:58:07.698Z"}
+{"ts":"2026-12-29T14:58:41.069Z","step":"boundary_before","expires_in":"+5s","status":200,"expected":200}
+{"ts":"2026-12-29T14:58:41.079Z","step":"boundary_after","expires_in":"-1s","status":401,"expected":401}
+{"ts":"2026-12-29T14:58:41.087Z","step":"restored","status":200,"expected":200}
+{"ts":"2026-12-29T14:58:41.090Z","step":"done"}
+[error: terminating connection due to administrator command] {
+  length: 116,
+  severity: 'FATAL',
+  code: '57P01',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '3317',
+  routine: 'ProcessInterrupts',
+  client: [Client]
+}
+ ⨯ uncaughtException:  [error: terminating connection due to administrator command] {
+  length: 116,
+  severity: 'FATAL',
+  code: '57P01',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '3317',
+  routine: 'ProcessInterrupts',
+  client: [Client]
+}

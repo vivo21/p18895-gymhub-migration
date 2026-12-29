@@ -1,0 +1,8 @@
+{"ts":"2026-12-29T14:58:49.056Z","step":"db_ready","note":"fresh DB + seed + migrate up"}
+{"ts":"2026-12-29T14:59:16.328Z","step":"build_done"}
+{"ts":"2026-12-29T14:59:16.342Z","step":"server_up","port":8207}
+{"ts":"2026-12-29T14:59:16.389Z","step":"picked_token","token_tail":"d44be9ff","migrated_expires":"2027-01-29T14:58:47.624Z","legacy_expires":"2027-01-29T14:58:47.624Z"}
+{"ts":"2026-12-29T14:59:16.473Z","step":"boundary_before","expires_in":"+5s","status":200,"expected":200}
+{"ts":"2026-12-29T14:59:16.483Z","step":"boundary_after","expires_in":"-1s","status":401,"expected":401}
+{"ts":"2026-12-29T14:59:16.491Z","step":"restored","status":200,"expected":200}
+{"ts":"2026-12-29T14:59:16.494Z","step":"done"}

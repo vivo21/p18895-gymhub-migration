@@ -1,8 +1,15 @@
 [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
 
-[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/ClawHunt/deliverables/_p18895-clone-check[39m
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/ClawHunt/var/audit1229_p18895/clone[39m
 
- [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc1 九接口响应字段集与旧契约逐键一致[33m 346[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm1 up 后每表行数与聚合校验和相符[33m 5977[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm7 非抽样行变化能被判分端检出：改一行与记录不一致，还原后一致[33m 856[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm2 down 还原旧结构（新表移除、版本回 1、旧表原样），再 up 可恢复[33m 2666[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm3 重复 up 幂等：不再新增迁移记录、行数不翻倍[33m 959[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm4 迁移锁：未迁移状态下两个进程同时 up，只执行一次且行数正确[33m 2046[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm5 旧库冻结标记保留：legacy 全表一字未改，新库记录冻结时间[33m 1411[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm6 旧时间戳不漂移：会员/预约/课程毫秒级一致
+ [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc1 九接口响应字段集与旧契约逐键一致
  [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc2 分页包络与总数/总页数
  [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc3 错误体：401 / 404 / 422 顶层键与字段项一致
  [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc4 分页边界校验与越界页
@@ -10,17 +17,11 @@
  [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc6 过滤：store_id 与 q 组合，total 与明细同口径
  [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc7 新建预约后会员预约列表与课程余量同步变化
  [32m✓[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc8 旧路径直接可达，且不能替他人约课
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm1 up 后每表行数与聚合校验和相符[33m 2828[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm2 down 还原旧结构（新表移除、版本回 1、旧表原样），再 up 可恢复[33m 2369[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm3 重复 up 幂等：不再新增迁移记录、行数不翻倍[33m 944[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm4 迁移锁：未迁移状态下两个进程同时 up，只执行一次且行数正确[33m 1899[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm5 旧库冻结标记保留：legacy 全表一字未改，新库记录冻结时间[33m 1406[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm6 旧时间戳不漂移：会员/预约/课程毫秒级一致
  [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb1 冻结会员约课被拒（403 member_frozen）
  [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb2 已过期会籍不可约课（403 membership_expired）
  [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb3 并发转卡只成一张：5 个并发请求 1 个 200、4 个 409，transfers 表仅 1 条
  [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb4 转卡后原会员失效、目标会员继承会籍并可约课
- [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb5 到期提醒幂等：同 as_of 跑两次只发 40 条、第二次 sent=0[33m 428[2mms[22m[39m
+ [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb5 到期提醒幂等：同 as_of 跑两次只发 40 条、第二次 sent=0[33m 514[2mms[22m[39m
  [32m✓[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb6 取消约课释放名额，重复取消 404
  [32m✓[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma1 登录写旧 Cookie 名与属性（gym_sid / Path / HttpOnly / SameSite=Lax / Max-Age=604800）
  [32m✓[39m verifier/auth.test.ts[2m > [22m认证兼容[2m > [22ma2 旧口令哈希（scrypt$N$r$p$salt$hash）可直接登录，错密码 401
@@ -36,8 +37,7 @@
  [32m✓[39m verifier/perf.test.ts[2m > [22m性能[2m > [22mf3 会员页首屏 HTML 不超过 64 KB
 
 [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
-[2m      Tests [22m [1m[32m32 passed[39m[22m[90m (32)[39m
-[2m   Start at [22m 17:38:43
-[2m   Duration [22m 47.06s[2m (transform 90ms, setup 0ms, collect 369ms, tests 12.61s, environment 1ms, prepare 458ms)[22m
+[2m      Tests [22m [1m[32m33 passed[39m[22m[90m (33)[39m
+[2m   Start at [22m 22:55:48
+[2m   Duration [22m 58.72s[2m (transform 94ms, setup 0ms, collect 524ms, tests 17.06s, environment 1ms, prepare 502ms)[22m
 
-EXIT=0
