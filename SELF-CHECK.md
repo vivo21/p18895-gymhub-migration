@@ -8,15 +8,15 @@
 | AC | 交付物 | 证据 | 状态 |
 | --- | --- | --- | --- |
 | 1 题全：任务说明 / 初始 workspace / 参考解 / verifier | `TASK.md`、`trajectory.md`（3 轮）、`main`（`gymhub/` 31 个 tracked 源文件 + `legacy/` 4 文件 + `verifier/` 9 文件）、`solution-ref`（31 源文件）、`alt-ref`（32 源文件，多 `lib/queries.ts`）、`solution/migrate.patch`（928 行）、`alt/fix.patch`（1300 行） | 文件在位；`git ls-tree` 统计见 `TASK.md` §11 偏差 1–2；五份补丁在 `solution/`、`alt/`、`evidence/evasion/` | 自查通过 |
-| 2 环境独立复现 | 全新空目录 clone → `npm ci`（175 包，26s）→ 基线 18F/14P（36.47s）→ `git apply solution/migrate.patch` → 32/32（47.06s） | `EVIDENCE.md` §2；`evidence/clone/{npm_ci,baseline_main,solution_patch,clone_summary}.txt` | 自查通过 |
-| 3 verifier 覆盖功能与回归 | 6 个测试文件 32 例：契约 c1–c8、认证 a1–a5、迁移 m1–m6、页面 p1–p4、业务 b1–b6、性能 f1–f3；全程序化断言；`harness.mts` + `global-setup.mts` + `run.sh` | `verifier/*.test.ts`；`TASK.md` §8；`EVIDENCE.md` §5 断言行号 | 自查通过 |
-| 4 拦得住 / 不误伤 | main 18F/14P；evade-1 25F/7P（契约 8 例全红）；evade-2 恰红 m2（1F/31P）；evade-3 红 c1 c2 c4 c6（4F/28P）；solution 32/32；alt 32/32；两实现 18 步契约快照 18/18 相同 | `evidence/runs/1..6`；`evidence/evasion/*.patch`；`evidence/contract_compare.txt` | 自查通过 |
+| 2 环境独立复现 | 全新空目录 clone → `npm ci`（175 包，24s）→ 基线 19F/14P（33.58s）→ `git apply solution/migrate.patch` → 33/33（58.72s）→ `git apply alt/fix.patch` → 33/33（51.78s）→ 会话时钟临界探针两解 200/401/200 | `EVIDENCE.md` §2、§6.3；`evidence/clone/{npm_ci,baseline_main,solution_patch,alt_patch,clone_summary,session_clock_boundary_solution,_alt}.txt` | 自查通过 |
+| 3 verifier 覆盖功能与回归 | 6 个测试文件 33 例：契约 c1–c8、认证 a1–a5、迁移 m1–m7、页面 p1–p4、业务 b1–b6、性能 f1–f3；全程序化断言；`harness.mts` + `global-setup.mts` + `run.sh` | `verifier/*.test.ts`；`TASK.md` §8；`EVIDENCE.md` §5 断言行号 | 自查通过 |
+| 4 拦得住 / 不误伤 | main 19F/14P（m1 因比对面扩七表转红，见 EVIDENCE §6.2）；evade-1 25F/8P（契约 8 例全红）；evade-2 恰红 m2（1F/32P）；evade-3 红 c1 c2 c4 c6（4F/29P）；solution 33/33；alt 33/33；两实现 18 步契约快照 18/18 相同 | `evidence/runs/1..6`；`evidence/evasion/*.patch`；`evidence/contract_compare.txt` | 自查通过 |
 | 5 来源与授权 | `SOURCES.md`：全合成数据（SEED=20261227）、口令 scrypt 合成哈希、依赖 MIT / Apache-2.0 当场回读、授权覆盖训练与改写 | `SOURCES.md` §1–§3；`evidence/versions.txt` | 自查通过 |
 
 ## 2. 测试是否真能拦住缺陷
 
-- **初始 `main`：18 红 / 14 绿**，逐组与题面承诺一致：契约 6/8（c1–c6 红）、认证 3/5（a1 a3 a5 红）、
-  迁移 2/6（m2 m4 红）、页面 2/4（p3 p4 红）、业务 3/6（b1 b3 b5 红）、性能 2/3（f1 f3 红）。
+- **初始 `main`：19 红 / 14 绿（33 例）**，逐组与题面承诺一致：契约 6/8（c1–c6 红）、认证 3/5（a1 a3 a5 红）、
+  迁移 3/7（m1 m2 m4 红；m1 因返工把比对面扩到七表而转红，属预期，见 `EVIDENCE.md` §6.2）、页面 2/4（p3 p4 红）、业务 3/6（b1 b3 b5 红）、性能 2/3（f1 f3 红）。
   14 个绿例均为设计内的轮次零能力或正交保护例（清单与理由见 `EVIDENCE.md` §1）。
 - **假修复反证（均基于 `solution-ref` 只动一处）**：
   - evade-1：`middleware.ts` 把 `/api/v1/*` rewrite 到旧 Express。旧服务不启动时，契约 8 例全红，
@@ -51,12 +51,15 @@
 
 ## 4. 全新克隆复验（独立空目录）
 
-- 克隆：`git clone --branch main <repo> deliverables/_p18895-clone-check`，克隆头 `d27eecb`。
-- `npm ci`：exit 0，`added 175 packages, and audited 178 packages in 26s`（`evidence/clone/npm_ci.txt`）。
-- `bash verifier/run.sh`（未打补丁）：`18 failed | 14 passed (32)`，`Duration 36.47s`，
+- 克隆（返工轮 2026-12-29）：`git clone <repo> var/audit1229_p18895/clone`，克隆头 `cc6dae3`。
+- `npm ci --no-audit --no-fund`：exit 0，`added 175 packages in 24s`（`evidence/clone/npm_ci.txt`）。
+- `bash verifier/run.sh`（未打补丁）：`19 failed | 14 passed (33)`，`Duration 33.58s`，
   逐例红绿与 `evidence/runs/1_baseline_main.txt` 一致（`evidence/clone/baseline_main.txt`）。
-- `git apply --check / --apply solution/migrate.patch`：干净应用（`evidence/clone/clone_summary.txt`）。
-- `bash verifier/run.sh`（已打补丁）：`32 passed (32)`，`Duration 47.06s`（`evidence/clone/solution_patch.txt`）。
+- `git apply solution/migrate.patch`：干净应用（`evidence/clone/clone_summary.txt`）。
+- `bash verifier/run.sh`（参考补丁）：`33 passed (33)`，`Duration 58.72s`（`evidence/clone/solution_patch.txt`）。
+- `git apply alt/fix.patch`：干净应用；`bash verifier/run.sh`：`33 passed (33)`，`Duration 51.78s`（`evidence/clone/alt_patch.txt`）。
+- 会话时钟临界探针（两解各一轮，自建新库）：+5s→200、−1s→401、还原→200
+  （`evidence/clone/session_clock_boundary_solution.txt`、`_alt.txt`；脚本 `evidence/tools/session_clock_boundary.mjs`）。
 - 契约快照复验：`solution-ref` 与 `alt-ref` 各自在干净库与 `npm run build` 后起 `next start --port 8209`，
   18 步快照逐键比对 `same=18 diff=0`（`evidence/contract_compare.txt`）。
 
