@@ -246,19 +246,24 @@ async function main() {
   ], bookingRows);
 
   // ---- 会话 28（20 有效 / 5 过期 / 3 已吊销）----
+  // 有效/过期时间相对灌库时刻（RUN_MS）滚动生成，token 与成员映射仍由固定 RNG
+  // 决定。此前锚定 2026-12-27 时有效会话最晚 2027-01-27 08:00（北京时间）整体
+  // 失效，之后复跑 a3 必红；滚动后判分可在任意日期复跑（返工 6170，2026-12-29）。
+  // 临界语义不变：20 条有效 = now+31 天，5 条过期 = now-10 天，3 条已吊销 = now+10 天到期。
+  const RUN_MS = Date.now();
   const sessionRows = [];
   const liveTokens = [];
   for (let i = 1; i <= 28; i++) {
     const token = R.hex(64);
-    let expiresAt = ANCHOR_MS + 31 * DAY_MS;
-    let createdAt = ANCHOR_MS - DAY_MS;
+    let expiresAt = RUN_MS + 31 * DAY_MS;
+    let createdAt = RUN_MS - DAY_MS;
     let revokedAt = null;
     if (i > 20 && i <= 25) {
-      createdAt = ANCHOR_MS - 40 * DAY_MS;
-      expiresAt = ANCHOR_MS - 10 * DAY_MS;
+      createdAt = RUN_MS - 40 * DAY_MS;
+      expiresAt = RUN_MS - 10 * DAY_MS;
     } else if (i > 25) {
-      expiresAt = ANCHOR_MS + 10 * DAY_MS;
-      revokedAt = ANCHOR_MS - 3600000;
+      expiresAt = RUN_MS + 10 * DAY_MS;
+      revokedAt = RUN_MS - 3600000;
     } else {
       liveTokens.push(token);
     }
