@@ -1,20 +1,23 @@
-克隆源：git clone --branch main D:/ClawHunt/deliverables/p18895-gymhub-migration D:/ClawHunt/deliverables/_p18895-clone-check
-克隆时 main 头：d27eecb（main: gymhub 初始工程，基线 18F/14P）
-环境：node v22.23.4 / npm 10.9.9 / PostgreSQL 17.6 @ 127.0.0.1:5433（见 evidence/versions.txt）
+# 返工轮全新克隆复验汇总（2026-12-29，客户订单消息 6170）
 
-1) npm ci
-   EXIT=0，added 175 packages, and audited 178 packages in 26s
-   原始输出：evidence/clone/npm_ci.txt
-2) bash verifier/run.sh（基线，未打补丁）
-   Tests  18 failed | 14 passed (32)    Duration 36.47s
-   红：契约 c1 c2 c3 c4 c5 c6 / 认证 a1 a3 a5 / 迁移 m2 m4 / 页面 p3 p4 / 业务 b1 b3 b5 / 性能 f1 f3
-   绿：c7 c8 / a2 a4 / m1 m3 m5 m6 / p1 p2 / b2 b4 b6 / f2
-   原始输出：evidence/clone/baseline_main.txt
-3) git apply --check solution/migrate.patch && git apply solution/migrate.patch
-   EXIT=0（patch_apply=ok，干净应用，无 fuzz）
-4) bash verifier/run.sh（参考解）
-   Tests  32 passed (32)    Duration 47.06s
-   原始输出：evidence/clone/solution_patch.txt
+克隆源: D:/ClawHunt/deliverables/p18895-gymhub-migration (本地路径)
+克隆头: main cc6dae3 (33 例 verifier + 排序键显式化 + m7 + 会话滚动时钟)
+克隆位置: D:/ClawHunt/var/audit1229_p18895/clone (独立空目录)
 
-补丁对应关系：solution/migrate.patch = git diff main solution-ref；
-alt/fix.patch = git diff main alt-ref；evidence/evasion/evade-{1,2,3}.patch = git diff solution-ref evade-{1,2,3}。
+步骤 1  npm ci --no-audit --no-fund            exit 0, added 175 packages in 24s        -> npm_ci.txt
+步骤 2  bash verifier/run.sh (基线)            19 failed | 14 passed (33), 33.58s       -> baseline_main.txt
+步骤 3  git apply solution/migrate.patch       干净应用
+步骤 4  bash verifier/run.sh (参考补丁)        33 passed (33), 58.72s                   -> solution_patch.txt
+步骤 5  git checkout -- . + git clean; git apply alt/fix.patch   干净应用
+步骤 6  bash verifier/run.sh (第二补丁)        33 passed (33), 51.78s                   -> alt_patch.txt
+步骤 7  node evidence/tools/session_clock_boundary.mjs (参考补丁态, 自建新库)
+        +5s -> 200 | -1s -> 401 | 还原 -> 200                                           -> session_clock_boundary_solution.txt
+步骤 8  同上 (第二补丁态, 自建新库)
+        +5s -> 200 | -1s -> 401 | 还原 -> 200                                           -> session_clock_boundary_alt.txt
+
+补丁树级对拍: 临时 worktree 中 apply 后与目标分支 gymhub/ 整树 git diff
+  solution/migrate.patch -> solution-ref: 0 行
+  alt/fix.patch          -> alt-ref:      0 行
+  evidence/evasion/evade-1.patch -> evade-1: 0 行
+  evidence/evasion/evade-2.patch -> evade-2: 0 行
+  evidence/evasion/evade-3.patch -> evade-3: 0 行

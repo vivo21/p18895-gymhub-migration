@@ -76,3 +76,26 @@
 6. **补齐文档与证据**：`TASK.md` / `README.md` / `SOURCES.md` / `EVIDENCE.md` / `SELF-CHECK.md` /
    本文件 + 五份补丁 + `evidence/` 全部原件；六个分支同步（`verifier/ legacy/ evidence/` 与六份文档逐字节一致）；
    `MANIFEST.sha256` 覆盖除自身外全部 tracked 文件。冻结后待主人交叉验证与放行（R1）再执行交付链。
+
+## 轮 4：客户返工（订单消息 6170，2026-12-29）
+
+**背景**：客户在 PG 17.6 新库复跑 V1，双解 32/32；但按 TASK v1 §4 第 154–162 行补查 `sessions`，
+28 行双向 `EXCEPT ALL` 均为 0、原公式摘要却都不一致。四点意见：修排序、m1 扩 sessions 比对并补
+非抽样行变化检出例、旧会话失效时间改固定时钟或滚动、指明判分器独立设计复核记录位置。
+
+1. **根因探针**（`evidence/clone/probe_order_by_constant.txt`，PG 17.6 实测）：聚合内 `ORDER BY 1`
+   被 PostgreSQL 解释为常量 `1` 而非列序号，排序不生效；同一 28 行数据两种物理插入序（模拟
+   `legacy_sessions` 与迁移后按 token 重排插入）旧公式 md5 不一致、显式 `ORDER BY t.token` 后一致。
+2. **排序键显式化**：`sessions` 按 `t.token`、其余按 `t.id`；同步落到 TASK §4（题面）、两解
+   `migrate.js`、`verifier/harness.mts` + `migration.test.ts`（含 `legacySnapshot` 的 `legacy_meta` 按 `key`）、
+   基线 `migrate.js`（六表口径不变）。五补丁基于新分支头重生成，树级对拍 0 行。
+3. **m1 扩七表 + m7**：m1 比对面六表→七表（sessions 28 行 + 摘要 + `migration_runs` 记录比对）；
+   新增 m7（改 bookings id=54321 的 `source`：改动前重算=记录 → 改后必须不一致 → 还原后一致）。
+   预期副作用如实申报：基线 m1 转红 → 19F/14P；evade-1 25F/8P、evade-2 1F/32P、evade-3 4F/29P。
+4. **会话时间滚动生成**：有效 +31 天 / 过期 −10 天 / 已吊销 +10 天到期（相对灌库时刻），token 与
+   成员映射 RNG 不变。临界探针 `evidence/tools/session_clock_boundary.mjs` 两解各一轮：+5s→200、
+   −1s→401、还原→200（`evidence/clone/session_clock_boundary_{solution,alt}.txt`）。
+5. **六分支全量复跑**（33 例）：main 19F/14P、双解 33/33、evade 三支与预期红集逐例一致；全新空目录
+   克隆（main 头 `cc6dae3`）npm ci 24s → 基线 19F/14P 33.58s → 双补丁各 33/33。
+6. **独立设计复核记录位置**（客户第 4 点，给路径）：v1 版为 `.workbuddy/audit_1231/audit_static_p18895.py`
+   及其三轮输出 `static_p18895{,_v2,_v3}.txt`；返工后 33 例版复跑输出 `static_p18895_v4.txt`。
