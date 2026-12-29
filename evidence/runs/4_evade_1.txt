@@ -2,6 +2,13 @@
 
 [1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/ClawHunt/deliverables/p18895-gymhub-migration[39m
 
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm1 up 后每表行数与聚合校验和相符[33m 18738[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm7 非抽样行变化能被判分端检出：改一行与记录不一致，还原后一致[33m 726[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm2 down 还原旧结构（新表移除、版本回 1、旧表原样），再 up 可恢复[33m 3154[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm3 重复 up 幂等：不再新增迁移记录、行数不翻倍[33m 932[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm4 迁移锁：未迁移状态下两个进程同时 up，只执行一次且行数正确[33m 3245[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm5 旧库冻结标记保留：legacy 全表一字未改，新库记录冻结时间[33m 1347[2mms[22m[39m
+ [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm6 旧时间戳不漂移：会员/预约/课程毫秒级一致
  [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc1 九接口响应字段集与旧契约逐键一致
 [31m   → expected 500 to be 200 // Object.is equality[39m
  [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc2 分页包络与总数/总页数
@@ -18,12 +25,6 @@
 [31m   → login member 2002 failed: status=500 body=Internal Server Error[39m
  [31m×[39m verifier/contract.test.ts[2m > [22m契约：九个旧接口[2m > [22mc8 旧路径直接可达，且不能替他人约课
 [31m   → login member 2002 failed: status=500 body=Internal Server Error[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm1 up 后每表行数与聚合校验和相符[33m 2842[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm2 down 还原旧结构（新表移除、版本回 1、旧表原样），再 up 可恢复[33m 2434[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm3 重复 up 幂等：不再新增迁移记录、行数不翻倍[33m 986[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm4 迁移锁：未迁移状态下两个进程同时 up，只执行一次且行数正确[33m 1913[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm5 旧库冻结标记保留：legacy 全表一字未改，新库记录冻结时间[33m 1350[2mms[22m[39m
- [32m✓[39m verifier/migration.test.ts[2m > [22m数据迁移[2m > [22mm6 旧时间戳不漂移：会员/预约/课程毫秒级一致
  [31m×[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb1 冻结会员约课被拒（403 member_frozen）
 [31m   → login member 1003 failed: status=500 body=Internal Server Error[39m
  [31m×[39m verifier/business.test.ts[2m > [22m业务不退化[2m > [22mb2 已过期会籍不可约课（403 membership_expired）
@@ -418,7 +419,7 @@
 [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯[22m[39m
 
 [2m Test Files [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (6)[39m
-[2m      Tests [22m [1m[31m25 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (32)[39m
-[2m   Start at [22m 17:32:03
-[2m   Duration [22m 48.49s[2m (transform 98ms, setup 0ms, collect 369ms, tests 10.59s, environment 1ms, prepare 471ms)[22m
+[2m      Tests [22m [1m[31m25 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (33)[39m
+[2m   Start at [22m 22:48:57
+[2m   Duration [22m 106.51s[2m (transform 97ms, setup 0ms, collect 453ms, tests 29.37s, environment 1ms, prepare 510ms)[22m
 
