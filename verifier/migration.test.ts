@@ -1,5 +1,5 @@
-// 迁移组 6 例：up 行数与校验和、down 还原、重复 up 幂等、迁移锁防并发、
-// 旧库冻结标记保留、旧时间戳不漂移。
+// 迁移组 7 例：up 行数与校验和（七表含 sessions）、非抽样行变化检出、down 还原、
+// 重复 up 幂等、迁移锁防并发、旧库冻结标记保留、旧时间戳不漂移。
 import { describe, it, expect } from "vitest";
 import {
   sql,
@@ -20,11 +20,19 @@ const LEGACY_TABLES = [
   "legacy_meta"
 ];
 
+// 与 harness.tableChecksum 同一排序口径：sessions 按首列 token、meta 按首列 key、
+// 其余按 id（聚合内 ORDER BY 1 不生效，见 harness.mts 注释）。
+const LEGACY_ORD: Record<string, string> = {
+  legacy_sessions: "x.token",
+  legacy_meta: "x.key"
+};
+
 async function legacySnapshot(): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const t of LEGACY_TABLES) {
+    const ord = LEGACY_ORD[t] ?? "x.id";
     const r = await sql<{ c: number; m: string }>(
-      `SELECT count(*)::int AS c, md5(coalesce(string_agg(x::text, E'\n' ORDER BY 1), '')) AS m FROM ${t} x`
+      `SELECT count(*)::int AS c, md5(coalesce(string_agg(x::text, E'\n' ORDER BY ${ord}), '')) AS m FROM ${t} x`
     );
     out[t] = `${r[0].c}:${r[0].m}`;
   }
@@ -47,6 +55,7 @@ describe("数据迁移", () => {
       members: 3000,
       classes: 40,
       bookings: 60000,
+      sessions: 28,
       reminders: 20000
     };
     for (const [t, n] of Object.entries(counts)) {
@@ -63,14 +72,52 @@ describe("数据迁移", () => {
     expect(run.checksums).toBeTruthy();
 
     for (const t of CHECKSUM_TABLES) {
-      const legacy = await tableChecksum(t.legacy, t.cols);
-      const cur = await tableChecksum(t.name, t.cols);
+      const legacy = await tableChecksum(t.legacy, t.cols, t.ord);
+      const cur = await tableChecksum(t.name, t.cols, t.ord);
       expect(cur.rows, `${t.name} 行数 vs ${t.legacy}`).toBe(legacy.rows);
       expect(cur.md5, `${t.name} 校验和 vs ${t.legacy}`).toBe(legacy.md5);
       expect(run.checksums[t.name], `记录里的 ${t.name} 校验和`).toBeTruthy();
       expect(run.checksums[t.name].rows, `记录里的 ${t.name} 行数`).toBe(legacy.rows);
       expect(run.checksums[t.name].md5, `记录里的 ${t.name} 校验和`).toBe(legacy.md5);
     }
+  });
+
+  it("m7 非抽样行变化能被判分端检出：改一行与记录不一致，还原后一致", async () => {
+    // m1 已把库重置为干净迁移态。挑一条未被任何用例点名的预约行（id 54321），
+    // 只改非抽样列 source：migration_runs 记录的校验和必须与重算值立刻不一致——
+    // 证明校验和机制对抽样断言之外的行变化敏感；还原后必须恢复一致。
+    const run = (
+      await sql<{ checksums: any }>(
+        `SELECT checksums FROM migration_runs WHERE direction = 'up' ORDER BY id DESC LIMIT 1`
+      )
+    )[0];
+    expect(run?.checksums?.bookings, "migration_runs 应有最新 up 记录且含 bookings 校验和").toBeTruthy();
+
+    const orig = (await sql<{ source: string }>(`SELECT source FROM bookings WHERE id = 54321`))[0];
+    expect(orig, "bookings id=54321 应存在").toBeTruthy();
+
+    const before = await tableChecksum(
+      "bookings",
+      "id, member_id, class_id, status, booked_at, cancelled_at, source",
+      "t.id"
+    );
+    expect(before.md5, "改动前重算应与记录一致").toBe(run.checksums.bookings.md5);
+
+    await sql(`UPDATE bookings SET source = 'probe_non_sampled' WHERE id = 54321`);
+    const after = await tableChecksum(
+      "bookings",
+      "id, member_id, class_id, status, booked_at, cancelled_at, source",
+      "t.id"
+    );
+    expect(after.md5, "非抽样行变化必须被检出").not.toBe(run.checksums.bookings.md5);
+
+    await sql(`UPDATE bookings SET source = $1 WHERE id = 54321`, [orig.source]);
+    const restored = await tableChecksum(
+      "bookings",
+      "id, member_id, class_id, status, booked_at, cancelled_at, source",
+      "t.id"
+    );
+    expect(restored.md5, "还原后应与记录重新一致").toBe(run.checksums.bookings.md5);
   });
 
   it("m2 down 还原旧结构（新表移除、版本回 1、旧表原样），再 up 可恢复", async () => {
