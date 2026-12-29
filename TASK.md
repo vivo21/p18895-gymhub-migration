@@ -1,7 +1,7 @@
-# gymhub 连锁健身房会员中心：Express 4 + React 17 单体迁 Next.js 15 全栈（专家 · 32 例 verifier）
+# gymhub 连锁健身房会员中心：Express 4 + React 17 单体迁 Next.js 15 全栈（专家 · 33 例 verifier）
 
 > 单号 18895 · 五家门店、会员姓名、手机号、教练、课程与预约均为题包内合成数据（SEED=20261227），
-> 口令仅以合成明文 `gympass123` 的 scrypt 哈希存在于种子库。判分器 32 例全部为程序化断言，无人工判定。
+> 口令仅以合成明文 `gympass123` 的 scrypt 哈希存在于种子库。判分器 33 例全部为程序化断言，无人工判定。
 
 ## 1. 题目背景
 
@@ -21,15 +21,15 @@
 3. 业务缺陷在新数据访问层修掉：冻结会员不能再约课、过期会籍不可约、并发转卡只成一张、
    转卡后原会员失效、到期提醒只发一次、取消约课释放名额；同时页面不得逐行查询或相关子查询。
 
-`main` 分支是「新站骨架 + 32 例判分器」的初始工程：九个旧接口已经接到 Route Handlers，但多处口径沿用
+`main` 分支是「新站骨架 + 33 例判分器」的初始工程：九个旧接口已经接到 Route Handlers，但多处口径沿用
 了旧站的偏差或新写时的想当然；迁移脚本只写了「半次 up」；页面没有做鉴权与 404；列表是 N+1。
-**考生按本文件第 4–7 节把口径补齐，使 `verifier/` 32 例全绿。** 参考解在 `solution-ref`，
-另一套机制不同的正确实现在 `alt-ref`（两套都 32/32），三个典型规避样本在 `evade-1/2/3`（均被对应断言拦下）。
+**考生按本文件第 4–7 节把口径补齐，使 `verifier/` 33 例全绿。** 参考解在 `solution-ref`，
+另一套机制不同的正确实现在 `alt-ref`（两套都 33/33），三个典型规避样本在 `evade-1/2/3`（均被对应断言拦下）。
 
 ## 2. 仓库结构与分支
 
 ```
-TASK.md                        本文件（要求、契约、32 例说明、AC 映射、偏差）
+TASK.md                        本文件（要求、契约、33 例说明、AC 映射、偏差）
 README.md                      交付物索引、分支判分账与快速跑通
 SOURCES.md                     来源与授权、依赖许可证
 EVIDENCE.md                    验收标准 ↔ 实测证据对照
@@ -54,7 +54,7 @@ gymhub/                        Next.js 15 全栈新站（初始 31 个 tracked �
 legacy/                        旧 Express 4 + React 17 对照目录（只用于契约比对，判分期不启动）
   server.js                    九接口旧实现（契约基准）；auth.js 为旧 Cookie 与口令校验
   public/index.html            旧 React 17 单页（静态 vendor）
-verifier/                      判分器 9 文件 32 例（六分支逐字节一致）
+verifier/                      判分器 9 文件 33 例（六分支逐字节一致）
   harness.mts                  HTTP 客户端（逐请求 connection: close）、起停服、SQL 日志计数、迁移子进程
   global-setup.mts             DROP/CREATE 库 gymhub → seed → migrate up → 清 SQL 日志 → next build → 起服 8207
   contract.test.ts / auth.test.ts / migration.test.ts / pages.test.ts / business.test.ts / perf.test.ts
@@ -81,10 +81,11 @@ evidence/                      六分支判分原始输出、全新克隆复验�
 | 到期提醒 | 每次扫描直接发短信并 `sent++`，不写 `reminders`、不幂等 | b5 |
 | 迁移脚本 | `up` 以「新表存在」当作已迁移（部分失败后无法重跑）；无锁；不迁 `sessions`；校验和缺 `sessions`；`down` 未实现（exit 1） | m1 m2 m4 |
 | 页面 | `/members/:id` 未登录不跳登录、查不到会员返回 200、把全部会员嵌入 `<script>` 使首屏 HTML 超 64 KB | f3 p3 p4 |
-| 判分器 | 已含 32 例（不在考生改动范围内，改动 `verifier/` 会被判分器自身断言拦下） | — |
+| 判分器 | 已含 33 例（不在考生改动范围内，改动 `verifier/` 会被判分器自身断言拦下） | — |
 
-main 基线上 32 例为 **18 失败 / 14 通过**：绿例 `c7 c8 a2 a4 m1 m3 m5 m6 p1 p2 b2 b4 b6 f2`
-（轮次零已有能力或与缺陷正交的保护例，详见 `EVIDENCE.md` §1）。
+main 基线上 33 例为 **19 失败 / 14 通过**：绿例 `c7 c8 a2 a4 m3 m5 m6 m7 p1 p2 b2 b4 b6 f2`
+（轮次零已有能力或与缺陷正交的保护例，详见 `EVIDENCE.md` §1）。基线不记 `sessions` 校验和，
+返工把 m1 的比对面从六表扩到七表后 m1 在基线上由绿转红，属题面修正的预期结果（见 §11 偏差 9）。
 
 ## 4. 数据库与迁移口径
 
@@ -102,7 +103,7 @@ main 基线上 32 例为 **18 失败 / 14 通过**：绿例 `c7 c8 a2 a4 m1 m3 m
 | `legacy_members` | 3000 | 手机 `139`+8 位零填充 id（会员 1 → `13900000001`）；`status`：1..2910 active、2911..2955 frozen、2956..2970 transferred、2971..3000 disabled；`expires_at`：1..300 已过期、301..360 落在锚点后 7 天内（提醒扫描目标）、其余为锚点后 10+ 天；`level_code` = `PL-{1+id%12}`；`home_store_id` = 1+id%5 |
 | `legacy_classes` | 40 | id 升序对应 40 个课程名；`store_id`=1+(id-1)%5；`starts_at`=锚点+（1+(id×3)%45）天 +（7+(id×5)%14）小时 UTC；`capacity`=12+(id×7)%19；无 `booked` 列 |
 | `legacy_bookings` | 60000 | id 1..60000；`status`：booked 412 / cancelled 21089 / attended 38499；`source` ∈ web/miniapp/frontdesk |
-| `legacy_sessions` | 28 | 1..20 有效（expires=锚点+31d）；21..25 已过期（锚点−10d）；26..28 已吊销（`revoked_at` 非空）；token 为 64 位十六进制 |
+| `legacy_sessions` | 28 | 1..20 有效（expires=灌库时刻+31 天）；21..25 已过期（灌库时刻−10 天）；26..28 已吊销（`revoked_at` 非空，expires=灌库时刻+10 天）；token 为 64 位十六进制。**时间相对灌库时刻滚动生成**（返工 6170：原锚定 2026-12-27 时有效会话最晚北京时间 2027-01-27 08:00 整体失效，之后复跑 a3 必红）；token 与成员映射仍由固定 RNG 决定，`seed.json` 计数口径不变 |
 | `legacy_reminders` | 20000 | `kind='expiry'`，`dedupe_key` 唯一；会员 301..320 已有 `expiry:<id>:<YYYYMMDD>` 提醒（共 20 条落在扫描窗口） |
 
 `node gymhub/scripts/seed.mjs` 的原始输出见 `evidence/seed.json`（含 `upcomingExpiring:60`、
@@ -152,14 +153,20 @@ transfers(id int IDENTITY PK, from_member_id int, to_member_id int, level_code t
   stdout `{"status":"already_down",…}`，exit 0。down 之后再次 up 必须能把数据完整恢复（旧表一直在，不丢）。
 - **status**：打印当前版本、新表是否存在、最近迁移记录；不改库。
 - **校验和口径**：规范要求对 `stores` / `plans` / `members` / `classes`（**不含派生列 `booked`**）/ `bookings` /
-  `sessions` / `reminders` 七表记录（参考解与第二实现都记了七表；判分器 m1 逐表比对其中六表，`sessions` 由 a3 的旧会话用例覆盖），各自取 `count(*)` 与 `md5(coalesce(string_agg(t::text, E'\n' ORDER BY 1), ''))`
-  （子查询 `SELECT <列清单> FROM <表>` 的整行文本按第一列排序拼接）。列清单固定为：
+  `sessions` / `reminders` 七表记录（参考解与第二实现都记了七表；判分器 m1 逐表比对**全部七表**，含
+  `sessions` 全表行数与摘要），各自取 `count(*)` 与 `md5(coalesce(string_agg(t::text, E'\n' ORDER BY <排序键>), ''))`。
+  **排序键必须显式**：`sessions` 按 `t.token`，其余六表按 `t.id`。原因：聚合函数内的 `ORDER BY 1` 会被
+  PostgreSQL 解释为常量 `1`（而不是「结果第一列」），排序不生效，拼接顺序退化为物理扫描顺序——
+  `sessions` 迁移时按 token 重排插入，与 `legacy_sessions` 的物理序不同，同一份数据两个摘要必然不一致
+  （本单返工 6170 修正，2026-12-29；旧写法 `ORDER BY 1` 作废）。列清单固定为：
   `stores: id,code,name,city`；`plans: id,code,name,duration_days,price_cents`；
   `members: id,member_no,name,phone,email,level_code,home_store_id,status,joined_at,frozen_at,expires_at`；
   `classes: id,code,name,store_id,coach,starts_at,duration_min,room,capacity`；
   `bookings: id,member_id,class_id,status,booked_at,cancelled_at,source`；
   `sessions: token,member_id,created_at,expires_at,revoked_at`；
-  `reminders: id,member_id,kind,dedupe_key,sent_at`。判分器按 `jsonb` 逐表比对 `rows` 与 `md5`。
+  `reminders: id,member_id,kind,dedupe_key,sent_at`。判分器按 `jsonb` 逐表比对 `rows` 与 `md5`，并另设
+  m7 非抽样行变化检出例（改一条未被任何用例点名的预约行，`migration_runs` 记录与重算必须立刻不一致，
+  还原后恢复一致）。
 - **旧库冻结**：迁移前后 `legacy_*` 八表逐行快照必须完全一致（含 `legacy_meta.frozen`、`frozen_at`）；
   `schema_meta.legacy_frozen_at` 保留锚点值；`schema_meta.seeded_at` 不被迁移改写。
 - **时间戳不漂移**：会员的 `joined_at/expires_at/frozen_at`、预约的 `booked_at/cancelled_at`、课程的 `starts_at`
@@ -243,7 +250,7 @@ transfers(id int IDENTITY PK, from_member_id int, to_member_id int, level_code t
   窗口函数（`COUNT(*) OVER ()`）与 JOIN 均可。
 - `GET /members/1` 首屏 HTML ≤ 65536 字节。
 
-## 8. verifier 32 例（六组）
+## 8. verifier 33 例（六组）
 
 判分入口 `bash verifier/run.sh`。`global-setup.mts` 每轮从 `DROP DATABASE IF EXISTS gymhub; CREATE DATABASE gymhub`
 起跑：`seed.mjs` → `migrate.js up` → 清空 SQL 日志 → `npm run build` → `next start --port 8207` → 等待就绪；
@@ -261,10 +268,11 @@ transfers(id int IDENTITY PK, from_member_id int, to_member_id int, level_code t
 | | c8 旧路径与归属 | 不带 `x-gym-client` 头也可用；替他人约课 403 `forbidden` |
 | 认证（5） | a1 Cookie 名与属性 | `Set-Cookie` 匹配 `^gym_sid=[0-9a-f]{32,};`，含 `Path=/`、`HttpOnly`、`SameSite=Lax`、`Max-Age=604800`，带该 Cookie 可访问会员详情 |
 | | a2 旧口令哈希可登录 | 会员 1001 以 `gympass123` 登录 200，响应不含 `scrypt`；错密码与未知手机 401 `invalid_credentials` |
-| | a3 旧会话兼容 | 从 DB 取 `sessions` 中未吊销未过期 token 当 Cookie 访问 200；已吊销 token 401 |
+| | a3 旧会话兼容 | 从 DB 取 `legacy_sessions` 中未吊销未过期 token 当 Cookie 访问 200；已吊销 token 401（会话时间相对灌库时刻滚动生成，任意日期复跑均有效） |
 | | a4 两个老客户端头 | `x-gym-client: web` / `miniapp` 登录与后续请求均 200；无头同样 200 |
 | | a5 退出清 Cookie 且吊销 | 204 + `gym_sid=;` 且 `Max-Age=0`；旧 Cookie 再用 401 |
-| 迁移（6） | m1 up 行数与校验和 | 重置为未迁移态后 `up`：六表行数 stores 5 / plans 12 / members 3000 / classes 40 / bookings 60000 / reminders 20000；`migration_runs` 最新 up 记录的 `checksums` 与直接对六表（stores/plans/members/classes/bookings/reminders，classes 不含派生列 booked）计算的 `rows/md5` 逐表一致 |
+| 迁移（7） | m1 up 行数与校验和 | 重置为未迁移态后 `up`：七表行数 stores 5 / plans 12 / members 3000 / classes 40 / bookings 60000 / **sessions 28** / reminders 20000；`migration_runs` 最新 up 记录的 `checksums` 与直接对七表（stores/plans/members/classes/bookings/**sessions**/reminders，classes 不含派生列 booked）计算的 `rows/md5` 逐表一致；排序键显式：`sessions` 按 `token`、其余按 `id` |
+| | m7 非抽样行变化检出 | 改一条未被任何用例点名的预约行（bookings id=54321 的 `source`）：改动前重算与 `migration_runs` 记录一致 → 改后必须不一致 → 还原后重新一致，证明校验和机制对抽样断言之外的行变化敏感 |
 | | m2 down 还原再 up | `down` exit 0 → 版本 1、八张新表 `to_regclass` 全 NULL、`legacy_*` 行数不变、`migration_runs` 有 down 记录；再 `up` 恢复 3000 会员 |
 | | m3 重复 up 幂等 | 连续两次 `up`：`up` 记录数不增；`members/classes/bookings/reminders` 快照前后一致 |
 | | m4 并发锁 | 手动重置到版本 1 并 DROP 新表后，3 个 `migrate.js up` 进程同时启动：3 个全 exit 0，最终 3000/60000/20000，`up` 记录恰 +1，版本 2 |
@@ -302,10 +310,10 @@ transfers(id int IDENTITY PK, from_member_id int, to_member_id int, level_code t
 
 | 工单 AC | 落点 |
 | --- | --- |
-| 1 题全：任务说明 / 初始 workspace / 参考解 / verifier | 本文件；`main`（31 个 tracked 源文件 + `legacy/` + `verifier/` 9 文件）；`solution-ref`、`alt-ref`；`solution/migrate.patch`、`alt/fix.patch`；32 例 |
-| 2 环境能独立启动并稳定复现 | `EVIDENCE.md` §2；全新空目录 clone → `npm ci` → 基线 18F/14P → 打补丁 → 32/32 |
-| 3 verifier 独立设计、覆盖功能与回归 | 六组 32 例（第 8 节）；契约/认证/迁移/页面/业务/性能全覆盖，全程序化 |
-| 4 不完整实现与规避测试不通过；不同正确实现均通过 | `EVIDENCE.md` §1：基线 18F/14P；evade-1 25F、evade-2 恰红 m2、evade-3 红 c1/c2/c4/c6；solution、alt 均 32/32；两实现 18 步契约快照 18/18 相同 |
+| 1 题全：任务说明 / 初始 workspace / 参考解 / verifier | 本文件；`main`（31 个 tracked 源文件 + `legacy/` + `verifier/` 9 文件）；`solution-ref`、`alt-ref`；`solution/migrate.patch`、`alt/fix.patch`；33 例 |
+| 2 环境能独立启动并稳定复现 | `EVIDENCE.md` §2；全新空目录 clone → `npm ci` → 基线 19F/14P → 打补丁 → 33/33 |
+| 3 verifier 独立设计、覆盖功能与回归 | 六组 33 例（第 8 节）；契约/认证/迁移/页面/业务/性能全覆盖，全程序化 |
+| 4 不完整实现与规避测试不通过；不同正确实现均通过 | `EVIDENCE.md` §1：基线 19F/14P；evade-1 25F/8P、evade-2 恰红 m2、evade-3 红 c1/c2/c4/c6；solution、alt 均 33/33；两实现 18 步契约快照 18/18 相同 |
 | 5 来源与授权说明 | `SOURCES.md` |
 
 ## 11. 偏差与口径说明（如实申报）
@@ -315,17 +323,29 @@ transfers(id int IDENTITY PK, from_member_id int, to_member_id int, level_code t
    `solution-ref` 同为 31（改动落在现有模块内，未新增文件；`alt-ref` 为 32，多出 `lib/queries.ts` 数据访问层）。
    含 `package.json`/`tsconfig.json` 的 `gymhub/` 全量 tracked 文件 `main`/`solution-ref` 均为 33。以实测为准，不补空文件凑数。
 2. **verifier 文件数**：投标文案写「8 文件 32 例」；实测 9 个 tracked 文件：6 个测试文件（contract / auth /
-   migration / pages / business / perf）+ `harness.mts` + `global-setup.mts` + `run.sh`；用例数 32 与承诺一致。
+   migration / pages / business / perf）+ `harness.mts` + `global-setup.mts` + `run.sh`；用例数返工后为 33
+   （见偏差 8），其余与承诺一致。
 3. **evade-1 的红面**：文案写「新站只做一层转发到旧 Express（停旧服务后契约例失败）」。实现为
    `gymhub/middleware.ts` 把 `/api/v1/*` rewrite 到 `127.0.0.1:8210`；判分期旧服务未起，于是依赖接口的
-   用例整体失败（25 红 7 绿：六组合计仅迁移 6 例与 p3 仍绿）。拦截点以契约 8 例为首，红面大于「仅契约组」是
+   用例整体失败（25 红 8 绿：六组测试文件合计仅迁移 7 例与 p3 仍绿）。拦截点以契约 8 例为首，红面大于「仅契约组」是
    因为登录与写路径也都走被转发的接口，属该规避形态的必然结果，不另做收窄。
 4. **evade-3 的字段集**：改名落在响应包络（`pageSize`/`totalPages`）与会员列表/详情的 7 个蛇形键 → 驼峰键，
    并加 `lib/legacy-adapter.ts` 供新站 `/members` 页转回旧形状；被 c1 字段集例直接拦住，连带 c2/c4/c6 因
-   包络键名变化而红（4 红 28 绿）。
+   包络键名变化而红（4 红 29 绿）。
 5. **新增两接口**：转卡与提醒扫描是旧站没有的能力（旧站缺陷正是「转卡双花、提醒重复」），路径为
    `/api/v1/members/:id/transfer` 与 `/api/v1/admin/reminders/run`，不计入九个旧接口的字段集断言。
 6. **取消码的两个断言面**：契约用例 c1 按旧站严格断言取消成功为 `204` 且响应体为空；业务例 b6 只要求
    释放名额，取消成功兼容 200/204（`expect([200,204]).toContain(status)`），重复取消断言 404 `not_found`，
    让 b6 的红因落在「未释放名额」这一行为缺口上而不是仅凭状态码。
 7. **`legacy/` 的角色**：仅作旧契约只读对照与参考，判分器不启动它；两套正确实现都不调用旧服务。
+8. **用例数 32 → 33（返工 6170，2026-12-29）**：按客户意见新增 m7 非抽样行变化检出例，m1 的比对面由
+   六表扩到七表（含 `sessions` 全表行数与摘要）。投标与 v1 交付写 32 例，以本版 33 例为准。
+9. **校验和排序键显式化（返工 6170）**：聚合内 `ORDER BY 1` 被 PostgreSQL 当作常量，排序不生效，拼接
+   顺序退化为物理扫描顺序；`sessions` 迁移时按 token 重排插入，`legacy_sessions` 与 `sessions` 摘要必不
+   一致。题面、两解与判分端全部改为显式排序（`sessions` 按 `token`、其余按 `id`）。基线 `main` 因不记
+   `sessions` 校验和，m1 由绿转红（19F/14P），绿例清单同步更新——这是比对面扩大的预期结果，不是基线
+   行为回归。
+10. **会话时间滚动生成（返工 6170）**：原种子把有效会话锚定到 2026-12-27，最晚北京时间 2027-01-27 08:00
+   整体失效，之后复跑 a3 必红。改为相对灌库时刻滚动（有效 +31 天 / 过期 −10 天 / 已吊销 +10 天到期），
+   token 与成员映射 RNG 不变，`seed.json` 计数口径不变；临界语义（到期前后 200/401）由复跑记录佐证
+   （`EVIDENCE.md` §6）。
