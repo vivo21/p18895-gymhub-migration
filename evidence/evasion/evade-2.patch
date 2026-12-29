@@ -1,8 +1,8 @@
 diff --git a/gymhub/scripts/migrate.js b/gymhub/scripts/migrate.js
-index 391281a..2c3223b 100644
+index 7495c71..650a57a 100644
 --- a/gymhub/scripts/migrate.js
 +++ b/gymhub/scripts/migrate.js
-@@ -191,25 +191,10 @@ async function up(c) {
+@@ -195,25 +195,10 @@ async function up(c) {
    }
  }
  
