@@ -226,24 +226,33 @@ export function spawnMigrate(args: string[]): Promise<{ code: number; stdout: st
   });
 }
 
-// 6 张核心表校验和（整行文本按第一列排序后 md5，两侧列清单一致）
-export const CHECKSUM_TABLES: { name: string; legacy: string; cols: string }[] = [
-  { name: "stores", legacy: "legacy_stores", cols: "id, code, name, city" },
-  { name: "plans", legacy: "legacy_plans", cols: "id, code, name, duration_days, price_cents" },
+// 7 张核心表校验和。排序键必须显式指定：聚合内 `ORDER BY 1` 会被 PostgreSQL
+// 当作常量 1（不生效），拼接顺序退化为物理扫描顺序——同一份数据在 legacy 与
+// 迁移后的表中物理序不同（sessions 按 token 重排插入），md5 必然不一致。
+// 因此 sessions 按 t.token、其余按 t.id 显式排序（返工 6170 要求，2026-12-29）。
+export const CHECKSUM_TABLES: { name: string; legacy: string; cols: string; ord: string }[] = [
+  { name: "stores", legacy: "legacy_stores", cols: "id, code, name, city", ord: "t.id" },
+  { name: "plans", legacy: "legacy_plans", cols: "id, code, name, duration_days, price_cents", ord: "t.id" },
   {
     name: "members",
     legacy: "legacy_members",
-    cols: "id, member_no, name, phone, email, level_code, home_store_id, status, joined_at, frozen_at, expires_at"
+    cols: "id, member_no, name, phone, email, level_code, home_store_id, status, joined_at, frozen_at, expires_at",
+    ord: "t.id"
   },
-  { name: "classes", legacy: "legacy_classes", cols: "id, code, name, store_id, coach, starts_at, duration_min, room, capacity" },
-  { name: "bookings", legacy: "legacy_bookings", cols: "id, member_id, class_id, status, booked_at, cancelled_at, source" },
-  { name: "reminders", legacy: "legacy_reminders", cols: "id, member_id, kind, dedupe_key, sent_at" }
+  { name: "classes", legacy: "legacy_classes", cols: "id, code, name, store_id, coach, starts_at, duration_min, room, capacity", ord: "t.id" },
+  { name: "bookings", legacy: "legacy_bookings", cols: "id, member_id, class_id, status, booked_at, cancelled_at, source", ord: "t.id" },
+  { name: "sessions", legacy: "legacy_sessions", cols: "token, member_id, created_at, expires_at, revoked_at", ord: "t.token" },
+  { name: "reminders", legacy: "legacy_reminders", cols: "id, member_id, kind, dedupe_key, sent_at", ord: "t.id" }
 ];
 
-export async function tableChecksum(table: string, cols: string): Promise<{ rows: number; md5: string }> {
+export async function tableChecksum(
+  table: string,
+  cols: string,
+  ord: string
+): Promise<{ rows: number; md5: string }> {
   const rows = await sql<{ rows: number; md5: string }>(
     `SELECT count(*)::int AS rows,
-            md5(coalesce(string_agg(t::text, E'\n' ORDER BY 1), '')) AS md5
+            md5(coalesce(string_agg(t::text, E'\n' ORDER BY ${ord}), '')) AS md5
      FROM (SELECT ${cols} FROM ${table}) t`
   );
   return rows[0];
